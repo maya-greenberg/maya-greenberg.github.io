@@ -215,7 +215,7 @@
     display: flex; flex-direction: column; justify-content: center;
   }
   /* Space above the hero, tuned by hand per screen: large screens (site zoom 1.1) and short windows */
-  @media (min-width: 1900px) { .hero { margin-top: -42px; } }
+  @media (min-width: 1900px) { .hero { margin-top: -48px; } }
   @media (max-height: 800px) { .hero { margin-top: -19px; } }
   .hero .tagline {
     position: relative; top: -8px;
@@ -261,6 +261,7 @@
 
   /* PROJECT LIST */
   .project-list { max-width: 1100px; margin: -10px auto 0; padding: 0 60px var(--sp-9); display: flex; flex-direction: column; gap: var(--sp-6); }
+  @media (min-width: 1900px) { .project-list { margin-top: -3px; } }
   .project-row { display: flex; align-items: center; border-radius: var(--r-lg); overflow: hidden; cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease; min-height: 320px; }
   .project-row:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
   .project-row.reverse { flex-direction: row-reverse; }
@@ -1328,7 +1329,8 @@
     html.home-grid .project-list { grid-template-columns: 1fr; gap: var(--sp-8); }
   }
 </style>
-<script>if (location.search.indexOf('home=grid') > -1) { document.documentElement.classList.add('home-grid'); if (location.search.indexOf('grid-hover') > -1) document.documentElement.classList.add('home-hover'); }</script>
+<script>/* The image grid is the home page layout; add ?home=rows to see the older stacked rows */
+if (location.search.indexOf('home=rows') === -1) document.documentElement.classList.add('home-grid');</script>
 </head>
 <body>
 
