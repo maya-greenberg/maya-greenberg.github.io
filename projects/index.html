@@ -210,11 +210,15 @@
      The screen height is divided by the large-screen zoom, since everything
      inside the page is scaled by it. */
   .hero {
-    text-align: center; padding: 10px var(--sp-5) 45px;
-    min-height: calc(100svh / var(--site-zoom) - var(--hero-offset, 190px)); box-sizing: border-box;
+    text-align: center; padding: 10px var(--sp-5) 45px; margin-top: -60px;
+    min-height: calc(100svh / var(--site-zoom) - 190px); box-sizing: border-box;
     display: flex; flex-direction: column; justify-content: center;
   }
+  /* Space above the hero, tuned by hand per screen: large screens (site zoom 1.1) and short windows */
+  @media (min-width: 1900px) { .hero { margin-top: -42px; } }
+  @media (max-height: 800px) { .hero { margin-top: -19px; } }
   .hero .tagline {
+    position: relative; top: -8px;
     font-weight: 500; font-size: max(15px, calc(var(--hero-w) * 0.0326)); letter-spacing: -0.1px; color: var(--green);
     margin-top: 0; display: flex; align-items: center; justify-content: center; gap: var(--sp-2);
   }
@@ -256,7 +260,7 @@
   .hero .tagline .sparkle-icon.pulse { transform: scale(1.08); }
 
   /* PROJECT LIST */
-  .project-list { max-width: 1100px; margin: 0 auto; padding: 0 60px var(--sp-9); display: flex; flex-direction: column; gap: var(--sp-6); }
+  .project-list { max-width: 1100px; margin: -10px auto 0; padding: 0 60px var(--sp-9); display: flex; flex-direction: column; gap: var(--sp-6); }
   .project-row { display: flex; align-items: center; border-radius: var(--r-lg); overflow: hidden; cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease; min-height: 320px; }
   .project-row:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
   .project-row.reverse { flex-direction: row-reverse; }
@@ -722,7 +726,7 @@
   /* The name and tagline scale as one block, keeping the original proportions
      (720px name to 23.5px tagline). The block is as wide as the screen allows,
      limited by the screen height too, so the first card still peeks in. */
-  .hero { --hero-w: min(980px, calc(100vw / var(--site-zoom) - 40px), calc((100svh / var(--site-zoom) - var(--hero-offset, 190px) - 100px) * 1.9)); }
+  .hero { --hero-w: min(980px, calc(100vw / var(--site-zoom) - 40px), calc((100svh / var(--site-zoom) - 290px) * 1.9)); }
   .hero-name { position: relative; width: var(--hero-w); max-width: 100%; margin: 0 auto; }
   .hero-line-cover {
     position: absolute; left: 8.6%; width: 45%; top: 90.3%; height: 6.5%;
@@ -1115,11 +1119,12 @@
     nav { padding: var(--sp-4) var(--sp-5) 10px; font-size: var(--fs-sm); }
     .nav-left { gap: var(--sp-5); }
     .nav-right { gap: var(--sp-4); font-size: var(--fs-sm); }
-    .hero { padding: 0 var(--sp-5) var(--sp-5); min-height: 0; }
+    .hero { padding: 0 var(--sp-5) var(--sp-5); min-height: 0; margin-top: 0; }
+    .hero .tagline { top: 0; }
     /* On phones the tagline wraps inside the width of the name */
     .hero .tagline { display: block; margin: 2px auto 0; max-width: 80%; text-align: center; text-wrap: balance; font-size: var(--fs-body); }
     .hero .tagline .sparkle-hover-zone { display: inline-flex !important; vertical-align: middle; padding: 0 0 0 var(--sp-1) !important; }
-    .project-list { padding: 0 var(--sp-4) var(--sp-8); gap: var(--sp-4); }
+    .project-list { margin-top: 0; padding: 0 var(--sp-4) var(--sp-8); gap: var(--sp-4); }
     .project-row { border-radius: 16px; }
     .project-thumb img { max-height: 190px; object-fit: cover; }
     .project-info { padding: 18px var(--sp-5) 22px !important; }
@@ -1296,6 +1301,9 @@
   html.home-grid .project-row.bg-slate .project-thumb { background: #cecece; }
   html.home-grid .project-row.bg-bonus .project-thumb { background: linear-gradient(90deg, #f8aee0, #ef97db, #e799d1); }
   html.home-grid .project-row:hover .project-thumb img { transform: none; }
+  /* These two pictures are not 16:9: crop their bottom edge so the card is filled */
+  html.home-grid .project-row[data-project="final-dinner"] .project-thumb img,
+  html.home-grid .project-row[data-project="bonus"] .project-thumb img { object-fit: cover; object-position: center top; }
   html.home-grid .project-info { padding: var(--sp-4) 0 0 !important; display: grid; grid-template-columns: 1fr auto; column-gap: var(--sp-4); align-items: baseline; }
   html.home-grid .project-row .project-info h2 { grid-column: 1; grid-row: 1; font-size: var(--fs-h3); margin: 0; color: var(--ink); }
   html.home-grid .project-row .project-info .label { grid-column: 2; grid-row: 1; margin: 0; color: var(--text-muted); opacity: 1; font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0; text-transform: none; text-align: right; }
@@ -3896,18 +3904,6 @@
       history.replaceState({ page: startId }, '', '#' + startId);
     }
   })();
-</script>
-
-<script>
-/* Editing helper: open the page with ?edit=1 to get a slider for the hero height. Invisible for everyone else. */
-if (location.search.indexOf('edit=1') > -1) window.addEventListener('DOMContentLoaded', function () {
-  var box = document.createElement('div');
-  box.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:99999;background:#fff;border:1px solid #1a1a1a;padding:12px 14px;font:13px Inter,sans-serif;width:260px';
-  box.innerHTML = '<b>Hero height</b> (smaller number = taller hero)<br><input type="range" min="0" max="400" value="190" style="width:100%"><div>--hero-offset: <span>190</span>px</div>';
-  var input = box.querySelector('input'), out = box.querySelector('span');
-  input.addEventListener('input', function () { document.documentElement.style.setProperty('--hero-offset', input.value + 'px'); out.textContent = input.value; });
-  document.body.appendChild(box);
-});
 </script>
 </body>
 </html>
