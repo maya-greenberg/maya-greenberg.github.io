@@ -1746,6 +1746,22 @@ if (location.search.indexOf('home=rows') === -1) document.documentElement.classL
   </div>
 
   <div class="project-list" id="homeProjects" role="tabpanel" aria-labelledby="tabProjects">
+    <div class="project-row reverse bg-white" data-project="plastic-bag">
+      <div class="project-thumb"><img src="../plastic-bag/thumbnail.webp" alt="Foreign Substance"></div>
+      <div class="project-info">
+        <div class="label">Visual research and installation</div>
+        <h2>Foreign Substance</h2>
+        <p>An exploration of the plastic bag through photography, material experiments, typography and motion.</p>
+      </div>
+    </div>
+    <div class="project-row bg-slate" data-project="vinyl">
+      <div class="project-thumb"><img src="../vinyl/thumbnail.webp" alt="Kids Against The Machine vinyl"></div>
+      <div class="project-info">
+        <div class="label">Vinyl packaging</div>
+        <h2>Kids Against The Machine</h2>
+        <p>Handmade, raw packaging for Noga Erez's fully acoustic Kids album, printed and assembled entirely by hand.</p>
+      </div>
+    </div>
     <div class="project-row bg-orange" data-project="oh-shoot">
       <div class="project-thumb"><img src="../oh-shoot/oh-shoot.webp" alt="Oh Shoot"></div>
       <div class="project-info">
@@ -1762,38 +1778,6 @@ if (location.search.indexOf('home=rows') === -1) document.documentElement.classL
         <p style="color: var(--text-soft);">A little work buddy that lives in your Figma file. Tamagotchi energy for designers who forget to take breaks.</p>
       </div>
     </div>
-    <div class="project-row bg-gray" data-project="spicehaus">
-      <div class="project-thumb"><img src="../spicehaus/spicehaus.webp" alt="Spicehaus"></div>
-      <div class="project-info">
-        <div class="label">Digital store</div>
-        <h2>Spicehaus</h2>
-        <p>A cocktail shop concept built around glass, frost, and a shopping flow that feels as smooth as the drinks.</p>
-      </div>
-    </div>
-    <div class="project-row reverse bg-black" data-project="final-dinner">
-      <div class="project-thumb"><img src="../the-final-dinner/rsvp-thumbnail.webp" alt="The Final Dinner at Black's Manor"></div>
-      <div class="project-info">
-        <div class="label">RSVP landing page & event app</div>
-        <h2>The Final Dinner</h2>
-        <p>An invitation-only RSVP for a mysterious, exclusive dinner, where the chosen few get to play out a role in the town's own murder mystery.</p>
-      </div>
-    </div>
-    <div class="project-row bg-slate" data-project="vinyl">
-      <div class="project-thumb"><img src="../vinyl/thumbnail.webp" alt="Kids Against The Machine vinyl"></div>
-      <div class="project-info">
-        <div class="label">Vinyl packaging</div>
-        <h2>Kids Against The Machine</h2>
-        <p>Handmade, raw packaging for Noga Erez's fully acoustic Kids album, printed and assembled entirely by hand.</p>
-      </div>
-    </div>
-    <div class="project-row reverse bg-white" data-project="plastic-bag">
-      <div class="project-thumb"><img src="../plastic-bag/thumbnail.webp" alt="Foreign Substance"></div>
-      <div class="project-info">
-        <div class="label">Visual research and installation</div>
-        <h2>Foreign Substance</h2>
-        <p>An exploration of the plastic bag through photography, material experiments, typography and motion.</p>
-      </div>
-    </div>
     <div class="project-row bg-white" data-project="mom">
       <div class="project-thumb"><img src="../mom/thumbnail-film.webp" alt="My Mother at 24"></div>
       <div class="project-info">
@@ -1802,12 +1786,28 @@ if (location.search.indexOf('home=rows') === -1) document.documentElement.classL
         <p>A portrait of my mother at my age, rebuilt from conversations, photographs and everyday objects.</p>
       </div>
     </div>
+    <div class="project-row bg-gray" data-project="spicehaus">
+      <div class="project-thumb"><img src="../spicehaus/spicehaus.webp" alt="Spicehaus"></div>
+      <div class="project-info">
+        <div class="label">Digital store</div>
+        <h2>Spicehaus</h2>
+        <p>A cocktail shop concept built around glass, frost, and a shopping flow that feels as smooth as the drinks.</p>
+      </div>
+    </div>
     <div class="project-row bg-white" data-project="tasky">
       <div class="project-thumb"><img src="../tasky/logo/tasky-project-cover.svg" alt="Tasky"></div>
       <div class="project-info">
         <div class="label">Product Design / UX/UI / Development</div>
         <h2>Tasky</h2>
         <p>A personal task management system that takes the initiative.</p>
+      </div>
+    </div>
+    <div class="project-row reverse bg-black" data-project="final-dinner">
+      <div class="project-thumb"><img src="../the-final-dinner/rsvp-thumbnail.webp" alt="The Final Dinner at Black's Manor"></div>
+      <div class="project-info">
+        <div class="label">RSVP landing page & event app</div>
+        <h2>The Final Dinner</h2>
+        <p>An invitation-only RSVP for a mysterious, exclusive dinner, where the chosen few get to play out a role in the town's own murder mystery.</p>
       </div>
     </div>
   </div>
@@ -4610,7 +4610,7 @@ if (location.search.indexOf('home=rows') === -1) document.documentElement.classL
 
   window.addEventListener('load', () => window.scrollTo(0, 0));
 
-  const projectOrder = ['oh-shoot', 'fig-monkey', 'spicehaus', 'final-dinner', 'vinyl', 'plastic-bag', 'mom', 'tasky'];
+  const projectOrder = ['plastic-bag', 'vinyl', 'oh-shoot', 'fig-monkey', 'mom', 'spicehaus', 'tasky', 'final-dinner'];
   const projectNames = {
     'oh-shoot': 'Oh Shoot',
     'fig-monkey': 'Fig-Monkey',
