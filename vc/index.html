@@ -1655,6 +1655,55 @@
     :is(#project-oh-shoot,#project-fig-monkey,#project-spicehaus,#project-final-dinner,#project-vinyl,#project-plastic-bag,#project-mom,#project-tasky) .detail-hero h1 { margin-bottom: 12px; }
     :is(#project-oh-shoot,#project-fig-monkey,#project-spicehaus,#project-final-dinner,#project-vinyl,#project-plastic-bag,#project-mom,#project-tasky) .detail-hero .meta { margin-bottom: 24px; }
   }
+  /* ===== MOBILE SYSTEM (phones only, desktop is untouched) =====
+     One set of tokens that every phone rule below uses.
+     Type: titles 29 / section 20 / card title 22 / text + labels 14 (labels and
+     running text share a size, the hierarchy comes from color and opacity).
+     Space: 20px side margin everywhere, 16 / 24 / 40 / 56 vertical rhythm. */
+  @media (max-width: 700px) {
+    :root {
+      --m-pad: 20px;
+      --m-h1: 29px; --m-h2: 22px; --m-h3: 20px; --m-text: 14px; --m-lh: 1.65;
+      --m-ink: var(--ink); --m-body: #555; --m-label: #8a8a8a;
+      --m-gap-s: 16px; --m-gap-m: 24px; --m-gap-l: 40px; --m-gap-xl: 56px;
+    }
+    /* HOME: hero */
+    .hero { padding: 0 12px var(--m-gap-m); --hero-w: calc(100vw - 24px); --hi-size: 5.6cqw; --hi-left: 19cqw; }
+    .hero .tagline {
+      width: var(--hero-w); max-width: 100%; box-sizing: border-box; left: 0; margin: 6px auto 0;
+      font-size: calc(var(--hero-w) * 0.056); line-height: 1.25; letter-spacing: -0.04em; word-spacing: -0.2em; text-wrap: balance;
+    }
+    /* HOME: tabs sit clear of the first card, same side margin as the cards */
+    .home-tabs { margin: var(--m-gap-m) 0 var(--m-gap-s); padding: 0 var(--m-pad); gap: var(--m-gap-m); position: relative; z-index: 2; background: #fff; }
+    .project-list, html.home-grid .project-list { padding: 0 var(--m-pad) var(--m-gap-xl); gap: var(--m-gap-l); }
+    .explorations { padding: 0 var(--m-pad) var(--m-gap-xl); margin-top: 0; }
+    /* HOME: card caption = title, then tag underneath */
+    html.home-grid .project-info { display: flex; flex-direction: column; padding: 14px 0 0 !important; }
+    html.home-grid .project-row .project-info h2 { order: 1; }
+    html.home-grid .project-row .project-info .label { order: 2; }
+    html.home-grid .project-row .project-info h2 { font-size: var(--m-h2); line-height: 1.2; margin: 0 0 4px; }
+    html.home-grid .project-row .project-info .label { font-size: var(--m-text); line-height: 1.4; color: var(--m-label); text-align: left; }
+
+    /* PROJECT PAGES: one side margin, title / tag / text in one scale */
+    .page.aligned { --content-w: calc(100vw - 2 * var(--m-pad)); }
+    .page.aligned > .detail-hero.framed { padding: 0 !important; margin-top: var(--m-gap-m); margin-bottom: var(--m-gap-l); }
+    .detail-hero h1 { font-size: var(--m-h1); line-height: 1.1; overflow-wrap: break-word; }
+    :is(#project-oh-shoot,#project-fig-monkey,#project-spicehaus,#project-final-dinner,#project-vinyl,#project-plastic-bag,#project-mom,#project-tasky) .detail-hero h1 { margin-bottom: 8px; }
+    :is(#project-oh-shoot,#project-fig-monkey,#project-spicehaus,#project-final-dinner,#project-vinyl,#project-plastic-bag,#project-mom,#project-tasky) .detail-hero .meta { margin-bottom: var(--m-gap-s); }
+    .detail-hero .meta { font-size: var(--m-text); color: var(--m-label); }
+    .detail-hero .summary, .page.aligned .detail-section p, #project-plastic-bag .pb-lead {
+      font-size: var(--m-text) !important; line-height: var(--m-lh); color: var(--m-body); max-width: none;
+    }
+    #project-plastic-bag .pb-intro .summary { margin-bottom: 12px; }
+    #project-plastic-bag figcaption { font-size: var(--m-text); color: var(--m-label); max-width: none; }
+    #project-plastic-bag figcaption strong { font-size: var(--m-text); color: var(--m-ink); }
+    .page.aligned .detail-section > h3, .page.aligned .bonus-frame h3, #project-plastic-bag .pb-sec > h3 { font-size: var(--m-h3); margin-bottom: 12px; }
+
+    /* Foreign Substance: the long bag poster is mostly white, so it sits centered */
+    #project-plastic-bag .pb-long { max-width: 200px; margin: 0 auto; }
+    .pb-long figcaption { max-width: none; text-align: center; }
+    .pb-zoom { margin: 0 auto; }
+  }
 </style>
 <script>/* The image grid is the home page layout; add ?home=rows to see the older stacked rows */
 if (location.search.indexOf('home=rows') === -1) document.documentElement.classList.add('home-grid');</script>
