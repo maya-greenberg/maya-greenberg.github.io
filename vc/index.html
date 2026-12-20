@@ -113,7 +113,7 @@
     padding: var(--sp-6) max(var(--gutter), calc((100% - var(--home-max)) / 2 + var(--gutter)));
     font-size: var(--fs-body);
     background: #ffffff;
-    position: relative; z-index: 50; /* keeps the header links clickable above the hero's negative margin */
+    position: relative; z-index: 999; /* header always above the page, incl. the hero's negative margin */
   }
   .nav-left { align-items: center; }
   /* The hand-cut "m" from the site, as a small mark at the start of the header */
