@@ -12,18 +12,21 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Italiana&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Dokdo&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Covered+By+Your+Grace&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Italiana&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Dokdo&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Covered+By+Your+Grace&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&display=swap" rel="stylesheet">
 </noscript>
 <style>
   /* ===== Design system tokens ===== */
   :root {
     /* Fonts */
+    --font-mono: 'DM Mono', ui-monospace, Menlo, Consolas, monospace;
     --font-sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
     --font-serif: 'Fraunces', serif;          /* The Final Dinner only */
     --font-hand: 'Covered By Your Grace', cursive;  /* Vinyl title only */
@@ -46,8 +49,10 @@
     /* Spacing scale */
     --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px;
     --sp-6: 24px; --sp-7: 32px; --sp-8: 48px; --sp-9: 80px;
+    /* Page gutter: the header and the home grid share the same horizontal edge */
+    --gutter: 36px; --home-max: 1560px;
     /* Radii */
-    --r-sm: 4px; --r-md: 8px; --r-lg: 16px;
+    --r-sm: 0; --r-md: 0; --r-lg: 0;
     /* Shadows */
     --shadow-sm: 0 4px 14px rgba(0,0,0,0.08);
     --shadow-lg: 0 10px 24px rgba(0,0,0,0.12);
@@ -67,12 +72,45 @@
     min-height: 100vh;
   }
   
+
+  /* HOME TABS: Projects / Explorations. Typographic, left on the same line as the header and grid. */
+  :root { --tabs-pull: -44px; }
+  .home-tabs {
+    display: flex; gap: var(--sp-7); align-items: baseline;
+    margin: var(--tabs-pull) 0 0; position: relative; z-index: 2;
+    padding: 0 max(var(--gutter), calc((100% - var(--home-max)) / 2 + var(--gutter)));
+  }
+  .home-tab {
+    appearance: none; background: none; border: 0; border-radius: 0; margin: 0; cursor: pointer;
+    padding: 0 0 6px; font: inherit; font-family: var(--font-sans); font-size: var(--fs-body); line-height: 1.3;
+    color: var(--text-muted); position: relative; transition: color 0.2s ease;
+  }
+  .home-tab::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--green-2);
+    transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease;
+  }
+  .home-tab:hover { color: var(--ink); }
+  .home-tab.active { color: var(--ink); font-weight: 600; }
+  .home-tab.active::after { transform: scaleX(1); }
+  .home-tab:focus-visible { outline: 2px solid var(--green-2); outline-offset: 4px; }
+  #home .project-list[hidden], #home .explorations[hidden] { display: none !important; }
+  .home-pane-in { animation: fadeIn 0.35s ease; }
+  /* Explorations: the Bonus pieces, one under the other, on the same line as the tabs */
+  .explorations {
+    width: calc(100% - 2 * var(--gutter)); max-width: calc(var(--home-max) - 2 * var(--gutter)); margin: 56px auto 0; box-sizing: border-box;
+    padding: 80px 0 80px; border: 1px solid rgba(229, 229, 229, var(--frame-o, 1));
+  }
+  .explorations .explorations-inner { width: min(1100px, calc(100vw - 440px)); max-width: none; margin: 0 auto; }
+  @media (max-width: 1000px) { .explorations .explorations-inner { width: calc(100vw - 80px); } }
+  @media (max-width: 700px) { .explorations .explorations-inner { width: 100%; } }
+  .explorations .bonus-illustration-row { justify-content: flex-start; }
+
   /* Navigation */
   nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 18px 60px 14px;
+    padding: var(--sp-6) max(var(--gutter), calc((100% - var(--home-max)) / 2 + var(--gutter)));
     font-size: var(--fs-body);
     background: #ffffff;
   }
@@ -210,16 +248,16 @@
      The screen height is divided by the large-screen zoom, since everything
      inside the page is scaled by it. */
   .hero {
-    text-align: center; padding: 10px var(--sp-5) 45px; margin-top: -60px;
+    text-align: center; padding: 10px var(--sp-5) 45px; margin-top: -76px;
     min-height: calc(100svh / var(--site-zoom) - 190px); box-sizing: border-box;
     display: flex; flex-direction: column; justify-content: center;
   }
   /* Space above the hero, tuned by hand per screen: large screens (site zoom 1.1) and short windows */
-  @media (min-width: 1900px) { .hero { margin-top: -48px; } }
-  @media (max-height: 800px) { .hero { margin-top: -19px; } }
+  @media (min-width: 1900px) { .hero { margin-top: -64px; } }
+  @media (max-height: 800px) { .hero { margin-top: -35px; } }
   .hero .tagline {
-    position: relative; top: -8px;
-    font-weight: 500; font-size: max(15px, calc(var(--hero-w) * 0.0326)); letter-spacing: -0.1px; color: var(--green);
+    position: relative; top: calc(-8px + var(--tag-gap, var(--tag-gap-default, 0px))); left: var(--tag-x, 18px);
+    font-family: var(--font-mono); font-weight: 500; font-size: max(14px, calc(var(--hero-w) * var(--tag-k, 0.0305))); letter-spacing: -0.03em; word-spacing: var(--tag-ws, -0.21em); text-transform: var(--tag-tt, none); color: var(--green);
     margin-top: 0; display: flex; align-items: center; justify-content: center; gap: var(--sp-2);
   }
   .hero .tagline .sparkle-icon { transition: transform 0.45s ease; transform-origin: center; position: relative; display: inline-block; width: 0.95em; height: 1.2em; }
@@ -260,8 +298,7 @@
   .hero .tagline .sparkle-icon.pulse { transform: scale(1.08); }
 
   /* PROJECT LIST */
-  .project-list { max-width: 1100px; margin: -10px auto 0; padding: 0 60px var(--sp-9); display: flex; flex-direction: column; gap: var(--sp-6); }
-  @media (min-width: 1900px) { .project-list { margin-top: -3px; } }
+  .project-list { max-width: 1100px; margin: var(--sp-5) auto 0; padding: 0 60px var(--sp-9); display: flex; flex-direction: column; gap: var(--sp-6); }
   .project-row { display: flex; align-items: center; border-radius: var(--r-lg); overflow: hidden; cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease; min-height: 320px; }
   .project-row:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
   .project-row.reverse { flex-direction: row-reverse; }
@@ -280,6 +317,255 @@
   .project-row.bg-slate .project-info .label { color: var(--text-soft); }
   .project-row.bg-slate .project-info h2 { color: var(--ink); }
   .project-row.bg-slate .project-info p { color: var(--text-soft); }
+  /* My Mother at 24 project page */
+  #project-mom { --pm-sec: 96px; }
+  #project-mom .detail-hero { margin-bottom: 56px; }
+  #project-mom .detail-hero h1 { text-align: left; margin-bottom: 4px; }
+  #project-mom .pm-sub { font-size: var(--fs-h1); font-weight: 700; line-height: 1.15; letter-spacing: inherit; color: var(--text-muted); margin: 0 0 20px; }
+  #project-mom .detail-hero .meta, #project-plastic-bag .detail-hero .meta { margin-bottom: 12px; }
+  #project-mom .pm-sec { margin-bottom: var(--pm-sec); text-align: left; }
+  #project-mom .pm-sec > h3 { font-size: var(--fs-h3); font-weight: 700; letter-spacing: -0.3px; margin: 0 0 14px; color: var(--ink); text-align: left; }
+  #project-mom .pm-num { color: var(--text-muted); font-weight: 400; margin-right: 12px; font-variant-numeric: tabular-nums; }
+  #project-mom .pm-lead { font-size: var(--fs-lead); line-height: 1.7; color: var(--text-soft); max-width: 760px; margin: 0 0 24px; }
+  #project-mom .pm-sec img, #project-mom .pm-sec video { display: block; margin: 0; border-radius: 0; box-shadow: none; }
+  #project-mom .pm-film { width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
+  #project-mom figure { margin: 0; }
+  #project-mom figcaption { font-size: var(--fs-sm); color: var(--text-muted); line-height: 1.55; margin: 12px 0 0; }
+  #project-mom { --pm-h: min(80vh, 640px); --pm-h: min(80svh, 640px); }
+  #project-mom .pm-lead { position: relative; }
+  #project-mom .pm-star { appearance: none; background: none; border: 0; padding: 0 0 0 4px; margin: 0; font: inherit; color: var(--ink); cursor: pointer; line-height: 1; }
+  #project-mom .pm-star:hover, #project-mom .pm-star:focus-visible { color: var(--text-muted); }
+  #project-mom .pm-pop { position: absolute; left: 0; top: calc(100% + 10px); z-index: 5; width: min(520px, 90vw); background: #fff; border: 1px solid #E5E5E5; padding: 12px; opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0.25s; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted); }
+  #project-mom .pm-pop img { width: 100%; height: auto; margin-bottom: 10px; cursor: auto; }
+  #project-mom .pm-pop.is-open { opacity: 1; visibility: visible; }
+  @media (hover: hover) { #project-mom .pm-lead:hover .pm-star + .pm-pop { opacity: 1; visibility: visible; } }
+  #project-mom .pm-lead2 { margin-top: -12px; }
+  #project-mom .pm-sec img { cursor: zoom-in; }
+  #project-mom .pm-frame { display: flex; gap: var(--sp-6); align-items: center; justify-content: flex-start; }
+  #project-mom .pm-sec img.pm-poster { height: var(--pm-h); width: auto; max-width: 100%; margin: 0; }
+  #project-mom .pm-house { cursor: auto; height: var(--pm-h); width: auto; max-width: 100%; aspect-ratio: 768 / 1024; background: #000; }
+  #project-mom .pm-row { display: flex; gap: var(--sp-4); align-items: flex-start; }
+  #project-mom .pm-row figure { flex: var(--ar) 1 0; min-width: 0; }
+  #project-mom .pm-row img { width: 100%; height: auto; aspect-ratio: var(--ar); object-fit: cover; }
+  @media (max-width: 700px) {
+    #project-mom { --pm-sec: 64px; --pm-h: 50svh; }
+    #project-mom .pm-frame { flex-direction: column; padding: var(--sp-4); }
+    #project-mom .pm-row { flex-direction: column; }
+    #project-mom .pm-row figure { flex: none; width: 100%; }
+  }
+  /* Tasky project page */
+  #project-tasky { --tk: #4DB6E8; --accent: #4DB6E8; --tk-tint: #EBF6FC; --tk-r: 0; --tk-h: min(64svh, 600px); --tk-sec: 120px; }
+  #project-tasky .tk-hero { margin-bottom: 48px; }
+  #project-tasky .detail-hero h1 { margin: 0 0 14px; }
+  #project-tasky .detail-hero h1 > img { height: 88px !important; width: auto; }
+  #project-tasky .detail-hero .meta { margin-bottom: 36px; }
+  #project-tasky .tk-headline { font-size: var(--fs-h1); font-weight: 700; letter-spacing: -0.8px; line-height: 1.15; margin: 0 0 24px; color: var(--ink); max-width: 760px; }
+  #project-tasky .detail-hero .summary { margin: 0 0 14px; max-width: 720px; }
+  #project-tasky .tk-sec { margin-bottom: var(--tk-sec); text-align: left; }
+  #project-tasky .tk-sec > h3 { font-size: var(--fs-h3); font-weight: 700; letter-spacing: -0.3px; margin: 0 0 20px; color: var(--ink); text-align: left; }
+  #project-tasky .tk-num { color: var(--tk); font-weight: 600; margin-right: 12px; font-variant-numeric: tabular-nums; }
+  #project-tasky .tk-lead { font-size: var(--fs-lead); font-weight: 600; line-height: 1.4; color: var(--ink); max-width: 720px; margin: 0 0 12px; }
+  #project-tasky .tk-text { font-size: var(--fs-lead); line-height: 1.7; color: var(--text-soft); max-width: 720px; margin: 0 0 16px; }
+  #project-tasky img, #project-tasky video { display: block; border-radius: 0; box-shadow: none; }
+  #project-tasky .tk-panel { background: var(--tk-tint); display: flex; align-items: center; justify-content: center; border-radius: var(--tk-r); }
+  /* Corners stay sharp across the site; only phone screens are rounded, like a real phone */
+  #project-tasky .tk-hero-stage, #project-tasky .tk-col, #project-tasky .tk-notif-stage, #project-tasky .tk-web, #project-tasky .tk-id-primary, #project-tasky .tk-close, #project-tasky .tk-letter-row img { border-radius: var(--tk-r); }
+  #project-tasky .tk-hero-stage img, #project-tasky .tk-less-view, #project-tasky .tk-less-view img, #project-tasky .tk-phone, #project-tasky .tk-key-screen { border-radius: 16px; overflow: hidden; }
+  #project-tasky .tk-hint { margin: -8px 0 var(--sp-5); }
+  /* Three key moments: hover to play, like the Fig-Monkey animations */
+  #project-tasky .tk-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); }
+  #project-tasky .tk-key { margin: 0; cursor: pointer; }
+  #project-tasky .tk-key-screen { background: #111; aspect-ratio: 540 / 1170; max-height: min(64svh, 480px); margin: 0 auto 16px; transition: opacity 0.3s ease, transform 0.3s ease; }
+  #project-tasky .tk-key-screen video { width: 100%; height: 100%; object-fit: cover; }
+  #project-tasky .tk-key figcaption { text-align: center; margin: 0 auto; max-width: 280px; }
+  #project-tasky .tk-keys.is-playing .tk-key .tk-key-screen { opacity: 0.55; }
+  #project-tasky .tk-keys.is-playing .tk-key.is-on .tk-key-screen { opacity: 1; transform: translateY(-6px); }
+  /* 05 uses the same timeline as Oh Shoot, in Tasky blue */
+  #project-tasky .tk-run .tk-phone { height: 520px; flex: none; }
+  #project-tasky .tk-run .timeline li { cursor: pointer; }
+
+  /* Hero: three screens on the brand blue, cropped at the bottom */
+  #project-tasky .tk-hero-stage { background: var(--tk); display: flex; justify-content: center; align-items: center; gap: clamp(32px, 6vw, 96px); padding: 56px 0; }
+  #project-tasky .tk-hero-stage img { height: min(62svh, 560px); width: auto; flex: none; }
+
+  /* 01 Concept: two cards */
+  #project-tasky .tk-compare { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); margin-top: 36px; }
+  #project-tasky .tk-col { padding: 32px 28px 36px; margin: 0; font-size: var(--fs-lead); font-weight: 600; line-height: 1.4; color: var(--ink); border-top: 3px solid var(--tk); }
+  #project-tasky .tk-old { background: #F5F5F4; }
+  #project-tasky .tk-new { background: var(--tk-tint); }
+  #project-tasky .tk-col h4 { font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 18px; }
+  #project-tasky .tk-col ul { list-style: none; margin: 0; padding: 0; }
+  #project-tasky .tk-col li { position: relative; font-size: var(--fs-lead); line-height: 1.45; padding: 10px 0 10px 26px; }
+  #project-tasky .tk-col li::before { content: ""; position: absolute; left: 2px; top: 19px; width: 8px; height: 8px; border-radius: 50%; }
+  #project-tasky .tk-old h4, #project-tasky .tk-old li { color: var(--text-muted); }
+  #project-tasky .tk-old li::before { border: 1.5px solid #BDBDBD; box-sizing: border-box; }
+  #project-tasky .tk-new h4 { color: var(--tk); }
+  #project-tasky .tk-new li { color: var(--ink); }
+  #project-tasky .tk-new li::before { background: var(--tk); }
+
+  /* 02 Two spaces */
+  #project-tasky .tk-spaces { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-5); margin-top: 28px; }
+  #project-tasky .tk-spaces figure { margin: 0; }
+  #project-tasky .tk-spaces .tk-panel { padding: 48px 0; margin-bottom: 20px; }
+  #project-tasky .tk-spaces img { height: min(52svh, 460px); width: auto; max-width: 100%; }
+  #project-tasky figcaption { font-size: var(--fs-body); line-height: 1.6; color: var(--text-soft); max-width: 440px; margin: 0; }
+  #project-tasky figcaption strong { display: block; color: var(--ink); font-weight: 600; font-size: var(--fs-lead); margin-bottom: 6px; }
+
+  /* 03 Showing less */
+  #project-tasky .tk-less { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-8); align-items: center; }
+  #project-tasky .tk-less-stage { padding: 56px 0; }
+  #project-tasky .tk-less-view { position: relative; height: calc(var(--tk-h) * 0.9); aspect-ratio: 491 / 1080; flex: none; }
+  #project-tasky .tk-less-view img, #project-tasky .tk-phone video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0.5s ease; }
+  #project-tasky .tk-less-view img.is-on, #project-tasky .tk-phone video.is-on { opacity: 1; }
+  #project-tasky .tk-toggle { display: inline-flex; gap: 4px; margin-top: 20px; padding: 4px; background: #F2F2F2; border-radius: 999px; }
+  #project-tasky .tk-toggle button { appearance: none; background: none; border: 0; border-radius: 999px; padding: 8px 20px; font: inherit; font-size: var(--fs-body); font-weight: 600; color: var(--text-muted); cursor: pointer; transition: background 0.25s, color 0.25s; }
+  #project-tasky .tk-toggle button.is-on { color: #fff; background: var(--tk); }
+
+  /* 04 Beyond the app */
+  #project-tasky .tk-split { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--sp-8); align-items: center; margin-top: 8px; }
+  #project-tasky .tk-notif-stage { background: #AFAFAF; padding: 56px 40px; display: flex; flex-direction: column; gap: 28px; }
+  #project-tasky .tk-pill { width: 100%; height: auto; filter: drop-shadow(0 10px 18px rgba(0,0,0,0.22)); animation: tk-float 5s ease-in-out infinite; }
+  #project-tasky .tk-pill-b { animation-delay: -2.5s; margin-left: 6%; width: 94%; }
+  @keyframes tk-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @media (prefers-reduced-motion: reduce) { #project-tasky .tk-pill { animation: none; } }
+
+  /* 05 Features */
+  #project-tasky .tk-phone { position: relative; aspect-ratio: 540 / 1170; background: #111; }
+
+  /* 06 Web app: simple browser frames on a tinted panel */
+  #project-tasky .tk-web { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-5); align-items: start; margin-top: 28px; background: var(--tk-tint); padding: 56px 48px; }
+  #project-tasky .tk-browser { background: #fff; border: 1px solid #DCE9F1; min-width: 0; }
+  #project-tasky .tk-browser > i { display: block; height: 26px; border-bottom: 1px solid #EDEDED; background: radial-gradient(circle, #E0E0E0 3.5px, transparent 4px) 12px 50% / 14px 14px no-repeat, radial-gradient(circle, #E0E0E0 3.5px, transparent 4px) 28px 50% / 14px 14px no-repeat, radial-gradient(circle, #E0E0E0 3.5px, transparent 4px) 44px 50% / 14px 14px no-repeat; }
+  #project-tasky .tk-web-main { position: relative; aspect-ratio: 1209 / 788; }
+  #project-tasky .tk-web-main img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.7s ease; }
+  #project-tasky .tk-web-main img.is-on { opacity: 1; }
+  #project-tasky .tk-web-side { width: 100%; height: auto; aspect-ratio: 1209 / 788; }
+
+  /* 07 Identity */
+  #project-tasky .tk-id-primary { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-6); padding: 72px 8%; min-height: 360px; border: 1px solid #E5E5E5; margin-top: 8px; }
+  #project-tasky .tk-id-word { width: min(46%, 440px); height: auto; }
+  #project-tasky .tk-id-icon, #project-tasky .tk-id-final { width: min(16%, 150px); height: auto; flex: none; }
+  #project-tasky .tk-id-icon { margin-left: auto; }
+  #project-tasky .tk-letter { margin-top: 56px; }
+  #project-tasky .tk-letter-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); margin-top: 16px; }
+  #project-tasky .tk-letter-row img { width: 100%; height: auto; }
+
+  /* 08 Closing */
+  #project-tasky .tk-close { background: #16324A; padding: 88px 8%; margin-top: 40px; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-7); }
+  #project-tasky .tk-close img { width: min(40%, 300px); height: auto; flex: none; }
+  #project-tasky .tk-close p { color: #fff; font-size: var(--fs-h3); font-weight: 600; letter-spacing: -0.3px; margin: 0; max-width: 440px; line-height: 1.35; }
+
+  @media (max-width: 700px) {
+    #project-tasky { --tk-sec: 72px; --tk-h: 62svh; }
+    #project-tasky .detail-hero h1 > img { height: 60px !important; }
+    #project-tasky .tk-headline { font-size: var(--fs-h2); }
+    #project-tasky .tk-hero-stage { padding: 32px 0; gap: 16px; margin-left: calc(-1 * var(--gutter)); margin-right: calc(-1 * var(--gutter)); }
+    #project-tasky .tk-hero-stage img { height: 46svh; }
+    #project-tasky .tk-compare, #project-tasky .tk-spaces, #project-tasky .tk-less, #project-tasky .tk-split, #project-tasky .tk-web { grid-template-columns: 1fr; gap: var(--sp-5); }
+    #project-tasky .tk-col { padding: 28px 24px 24px; }
+    #project-tasky .tk-spaces .tk-panel { padding: 32px 0; }
+    #project-tasky .tk-spaces img { height: 40svh; }
+    #project-tasky .tk-less-stage { padding: 32px 0; }
+    #project-tasky .tk-less-view { height: 52svh; }
+    #project-tasky .tk-notif-stage { padding: 24px 16px; }
+    #project-tasky .tk-run .tk-phone { height: 56svh; align-self: center; }
+    #project-tasky .tk-keys { grid-template-columns: 1fr; gap: var(--sp-6); }
+    #project-tasky .tk-key-screen { max-height: 62svh; }
+    #project-tasky .tk-web { padding: 20px; }
+    #project-tasky .tk-id-primary { flex-direction: column; align-items: flex-start; padding: 48px 24px; }
+    #project-tasky .tk-id-word { width: 70%; } #project-tasky .tk-id-icon, #project-tasky .tk-id-final { width: 96px; margin: 0; }
+    #project-tasky .tk-id-primary { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 24px; } #project-tasky .tk-id-word { flex-basis: 100%; }
+    #project-tasky .tk-letter-row { gap: 8px; }
+    #project-tasky .tk-close { flex-direction: column; align-items: flex-start; padding: 56px 24px; }
+    #project-tasky .tk-close img { width: 60%; }
+  }
+  @media (max-width: 700px) {
+          }
+  /* Foreign Substance project page */
+  #project-plastic-bag { --pb-sec: 84px; --pb-group: 44px; }
+  #project-plastic-bag .pb-intro { margin-bottom: 36px; }
+  #project-plastic-bag .pb-intro h1 { font-size: var(--fs-h1); margin: 0 0 4px; text-align: left; }
+  #project-plastic-bag .pb-intro .summary { margin: 0 0 var(--sp-3); }
+  #project-plastic-bag .detail-media.pb-sec { margin-bottom: var(--pb-sec); text-align: left; }
+  #project-plastic-bag .pb-research-sec { margin-top: calc(112px - var(--pb-sec)); }
+  #project-plastic-bag .pb-sec > h3 { font-size: var(--fs-h3); font-weight: 700; letter-spacing: -0.3px; margin: 0 0 14px; color: var(--ink); text-align: left; }
+  #project-plastic-bag .pb-lead { font-size: var(--fs-lead); line-height: 1.7; color: var(--text-soft); max-width: none; margin: 0 0 var(--sp-3); }
+  #project-plastic-bag .pb-sec > h3 + .pb-lead, #project-plastic-bag .pb-lead:last-of-type { margin-bottom: 24px; }
+  #project-plastic-bag .pb-sec img, #project-plastic-bag .pb-sec video { display: block; width: 100%; height: auto; margin: 0; border-radius: 0; box-shadow: none; }
+  #project-plastic-bag .pb-sec video { aspect-ratio: 16 / 9; background: #000; }
+  #project-plastic-bag .pb-first > img { margin-bottom: 28px; }
+  #project-plastic-bag .pb-first > video { margin-top: 24px; }
+  #project-plastic-bag figure { margin: 0; min-width: 0; }
+  #project-plastic-bag figcaption { font-size: var(--fs-sm); color: var(--text-muted); line-height: 1.55; margin: 12px 0 0; max-width: 460px; }
+  #project-plastic-bag figcaption strong { display: block; color: var(--ink); font-weight: 600; font-size: var(--fs-body); margin-bottom: 2px; }
+  /* Final films: one player, three thumbnails under it */
+  .pb-films { width: 100%; }
+  .pb-thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .pb-thumb { appearance: none; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; font: inherit; color: var(--text-muted); }
+  #project-plastic-bag .pb-thumb img { opacity: 0.55; transition: opacity 0.25s ease; }
+  .pb-thumb span { display: block; margin-top: 8px; font-size: var(--fs-label); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; border-top: 2px solid transparent; padding-top: 6px; transition: color 0.25s, border-color 0.25s; }
+  .pb-thumb:hover img, .pb-thumb:focus-visible img, #project-plastic-bag .pb-thumb.active img { opacity: 1; }
+  .pb-thumb.active span { color: var(--ink); border-top-color: var(--green-2); }
+  /* Posters: both whole, same height */
+  .pb-posters { display: flex; gap: var(--sp-5); width: 100%; }
+  .pb-posters img { flex: 1 1 0; min-width: 0; }
+  #project-plastic-bag img.pb-frame { outline: 1px solid #E5E5E5; outline-offset: -1px; }
+  /* Physical objects: the tote and the booklet share one height */
+  .pb-objects { --obj-h: 440px; display: grid; grid-template-columns: auto 1fr; gap: var(--sp-6); align-items: start; }
+  .pb-fader { position: relative; height: var(--obj-h); aspect-ratio: 1086 / 1448; cursor: pointer; }
+  #project-plastic-bag .pb-fader img { position: absolute; inset: 0; opacity: 0; transition: opacity 0.7s ease; }
+  #project-plastic-bag .pb-fader img.is-on { opacity: 1; }
+  .pb-booklet-box { height: var(--obj-h); display: flex; align-items: center; overflow: hidden; }
+  #project-plastic-bag .pb-booklet-box img { width: 118%; max-width: none; margin-left: -9%; height: auto; }
+  .pb-tote figcaption, .pb-booklet figcaption { max-width: 360px; }
+  .pb-zoom { appearance: none; background: none; border: 0; padding: 0; margin: 0; cursor: zoom-in; display: block; width: 100%; }
+  /* Material and motion: one tidy 6 column grid */
+  .pb-explore { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-5) var(--sp-4); align-items: start; }
+  .pb-explore .pb-v6 { grid-column: span 3; }
+  /* images and the video share one height and fill the width */
+  .pb-explore-row { display: flex; gap: var(--sp-4); margin-top: var(--sp-5); align-items: flex-start; }
+  .pb-explore-row figure { flex: var(--ar) 1 0; min-width: 0; }
+  #project-plastic-bag .pb-explore-row img, #project-plastic-bag .pb-explore-row video { aspect-ratio: var(--ar); object-fit: cover; }
+  /* Research strip: all clipping pages in one slowly running band */
+  .pb-strip { overflow: hidden; margin: 0 0 var(--sp-5); -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+  .pb-strip-track { display: flex; gap: 40px; width: max-content; animation: pb-run 70s linear infinite; }
+  .pb-strip:hover .pb-strip-track { animation-play-state: paused; }
+  #project-plastic-bag .pb-strip img { width: auto; height: 240px; flex: none; }
+  @keyframes pb-run { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .pb-strip-track { animation: none; } .pb-strip { overflow-x: auto; } }
+  .pb-research { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: var(--sp-6); align-items: start; }
+  .pb-research-main { min-width: 0; }
+  .pb-long figcaption { max-width: 210px; }
+  .pb-scans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
+  @media (max-width: 700px) {
+    #project-plastic-bag { --pb-sec: 64px; }
+    .pb-films { width: 100%; }
+    .pb-objects, .pb-research { grid-template-columns: 1fr; gap: var(--sp-5); }
+    .pb-long { max-width: 200px; }
+    .pb-objects { --obj-h: auto; }
+    .pb-fader { height: auto; width: 100%; }
+    .pb-booklet-box { height: auto; }
+    .pb-zoom { max-width: 220px; }
+    .pb-explore .pb-v6 { grid-column: span 6; }
+    .pb-explore-row { flex-direction: column; }
+    .pb-explore-row figure { flex: none; width: 100%; }
+    #project-plastic-bag .pb-strip img { height: 170px; }
+    .pb-posters { width: 100%; gap: var(--sp-3); }
+  }
+  .pc-layout { display: flex; flex-direction: column; align-items: flex-start; width: fit-content; max-width: 100%; gap: var(--sp-5); margin-top: var(--sp-6); order: 5; }
+  .pc-layout img { display: block; margin: 0; border: 0; border-radius: 0; box-shadow: none; height: auto; cursor: zoom-in; }
+  /* The poster is always shown whole inside one screen height; the lettering above it is exactly as wide */
+  .pc-poster { width: auto; max-width: 100%; max-height: calc(100vh - 230px); max-height: calc(100svh - 230px); }
+  .pc-type { width: 0; min-width: 100%; }
+  html.home-grid .project-row[data-project="plastic-bag"] .project-thumb::after,
+  html.home-grid .project-row[data-project="mom"] .project-thumb::after,
+  html.home-grid .project-row[data-project="tasky"] .project-thumb::after { content: ""; position: absolute; inset: 0; border: 1px solid #E5E5E5; pointer-events: none; }
+  /* Foreign Substance project page */
+  .bonus-role { font-size: var(--fs-sm); color: var(--text-muted); margin: 10px 0 32px; text-align: left; }
+  .bonus-video-row video { height: auto; aspect-ratio: 16 / 9; background: #000; }
+  .bg-white { background: #ffffff; }
+  .project-row.bg-white .project-info { color: var(--ink); }
+  .project-row.bg-white .project-info .label { color: var(--text-soft); }
   .bg-bonus { background: #ed91d3; }
   .project-row.bg-bonus .project-info { color: var(--ink); }
   .project-row.bg-bonus .project-info .label { color: var(--text-soft); }
@@ -369,7 +655,7 @@
     display: block !important;
     box-sizing: border-box;
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius:0;
     padding: var(--sp-4) var(--sp-5);
     background: #fcfcfc;
     transition: background 0.2s ease;
@@ -604,7 +890,7 @@
   .wf-row > .wf-wide { flex: 1 1 auto; }
   .wf-scroll {
     contain: size; flex: 1 1 auto; align-self: stretch; overflow-y: auto; cursor: pointer;
-    border: 1px solid var(--line); border-radius: 6px;
+    border: 1px solid var(--line); border-radius:0;
   }
   .wf-scroll img { display: block; width: 100%; }
   @media (max-width: 1100px) {
@@ -728,7 +1014,15 @@
      (720px name to 23.5px tagline). The block is as wide as the screen allows,
      limited by the screen height too, so the first card still peeks in. */
   .hero { --hero-w: min(980px, calc(100vw / var(--site-zoom) - 40px), calc((100svh / var(--site-zoom) - 290px) * 1.9)); }
-  .hero-name { position: relative; width: var(--hero-w); max-width: 100%; margin: 0 auto; }
+  .hero-name { position: relative; width: var(--hero-w); max-width: 100%; margin: 0 auto; container-type: inline-size; }
+  /* Typographic test: "Hi! I'm" and the tagline are set in DM Mono; the hand-drawn green line is back.
+     The greeting is live text placed where it used to sit in the logotype image (maya-name-line.webp has it cut out). */
+  .hero-hi {
+    position: absolute; left: var(--hi-left, 21.2cqw); bottom: calc(43.7% - 0.2em); white-space: nowrap; text-transform: var(--hi-tt, none);
+    font-family: var(--font-mono); font-weight: 500; letter-spacing: -0.03em; word-spacing: var(--hi-ws, -0.36em); font-size: var(--hi-size, 4.6cqw); line-height: 1; color: #444;
+  }
+  html.hero-no-line { --tag-gap-default: -20px; }
+  html.hero-no-line .hero-line-cover { display: none !important; }
   .hero-line-cover {
     position: absolute; left: 8.6%; width: 45%; top: 90.3%; height: 6.5%;
     background: #ffffff; transform-origin: right center; transform: scaleX(0);
@@ -888,7 +1182,7 @@
   .persona-card {
     display: flex; gap: var(--sp-7); align-items: center;
   }
-  .persona-photo { width: 170px; height: 210px; object-fit: cover; border-radius: 12px; flex-shrink: 0; cursor: pointer; }
+  .persona-photo { width: 170px; height: 210px; object-fit: cover; border-radius:0; flex-shrink: 0; cursor: pointer; }
   .page.aligned .persona-info p { margin: 0; }
   .persona-name { font-size: var(--fs-h3); font-weight: 700; color: var(--ink); }
   .persona-role { font-size: var(--fs-body); color: var(--text-muted); margin-top: var(--sp-1) !important; }
@@ -992,7 +1286,7 @@
   }
   .spicehaus-screen-title { font-family: var(--font-sans); font-weight: 400; font-size: var(--fs-sm); color: var(--text-muted); margin: 0 0 var(--sp-4); white-space: nowrap; text-align: center; }
   .spicehaus-flow-img { border: 2.5px solid #d5d4d4; border-radius: var(--r-md); overflow: hidden; text-align: left; }
-  .spicehaus-flow-img img.screen-img { border-radius: 6px; }
+  .spicehaus-flow-img img.screen-img { border-radius:0; }
 
   /* --- MOODBOARD CAROUSEL --- */
   .mood-carousel { display: flex; align-items: center; justify-content: center; gap: var(--sp-5); max-width: 700px; margin: 0 auto; }
@@ -1118,6 +1412,8 @@
 
   @media (max-width: 700px) {
     nav { padding: var(--sp-4) var(--sp-5) 10px; font-size: var(--fs-sm); }
+    .home-tabs { margin: var(--sp-6) 0 0; padding: 0 var(--sp-5); }
+    .explorations { width: 100%; max-width: none; border: 0; padding: 0 var(--sp-5) var(--sp-8); margin-top: 56px; }
     .nav-left { gap: var(--sp-5); }
     .nav-right { gap: var(--sp-4); font-size: var(--fs-sm); }
     .hero { padding: 0 var(--sp-5) var(--sp-5); min-height: 0; margin-top: 0; }
@@ -1126,7 +1422,7 @@
     .hero .tagline { display: block; margin: 2px auto 0; max-width: 80%; text-align: center; text-wrap: balance; font-size: var(--fs-body); }
     .hero .tagline .sparkle-hover-zone { display: inline-flex !important; vertical-align: middle; padding: 0 0 0 var(--sp-1) !important; }
     .project-list { margin-top: 0; padding: 0 var(--sp-4) var(--sp-8); gap: var(--sp-4); }
-    .project-row { border-radius: 16px; }
+    .project-row { border-radius:0; }
     .project-thumb img { max-height: 190px; object-fit: cover; }
     .project-info { padding: 18px var(--sp-5) 22px !important; }
     .project-info .label { font-size: var(--fs-label); margin-bottom: 6px; }
@@ -1286,7 +1582,7 @@
   }
   /* ===== EXPERIMENT: image-next-to-image home grid =====
      Off by default. Open the site with ?home=grid to try it. Nothing above changes. */
-  html.home-grid .project-list { max-width: 1560px; padding-left: 32px; padding-right: 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  html.home-grid .project-list { max-width: var(--home-max); padding-left: var(--gutter); padding-right: var(--gutter); display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
   html.home-grid .project-row, html.home-grid .project-row.reverse {
     display: block; min-height: 0; overflow: visible; background: none !important; box-shadow: none !important; transform: none;
   }
@@ -1300,6 +1596,7 @@
   html.home-grid .project-row.bg-gray .project-thumb { background: #db2218; }
   html.home-grid .project-row.bg-black .project-thumb { background: #000; }
   html.home-grid .project-row.bg-slate .project-thumb { background: #cecece; }
+  html.home-grid .project-row.bg-white .project-thumb { background: #ffffff; }
   html.home-grid .project-row.bg-bonus .project-thumb { background: linear-gradient(90deg, #f8aee0, #ef97db, #e799d1); }
   html.home-grid .project-row:hover .project-thumb img { transform: none; }
   /* These two pictures are not 16:9: crop their bottom edge so the card is filled */
@@ -1328,6 +1625,9 @@
   @media (max-width: 700px) {
     html.home-grid .project-list { grid-template-columns: 1fr; gap: var(--sp-8); }
   }
+  /* No single words alone on the last line of any text */
+  p, li, figcaption, h1, h2, h3, h4, blockquote, .label, .meta, .summary { text-wrap: pretty; }
+  figcaption, h1, h2, h3 { text-wrap: balance; }
 </style>
 <script>/* The image grid is the home page layout; add ?home=rows to see the older stacked rows */
 if (location.search.indexOf('home=rows') === -1) document.documentElement.classList.add('home-grid');</script>
@@ -1349,8 +1649,8 @@ if (location.search.indexOf('home=rows') === -1) document.documentElement.classL
   <button id="lightbox-next" onclick="event.stopPropagation(); lightboxNav(1)" aria-label="Next" style="display:none; position:fixed; right:20px; top:50%; transform:translateY(-50%); z-index:1002; background:rgba(255,255,255,0.08); border:none; color:#fff; width:48px; height:48px; border-radius:50%; font-size:24px; line-height:1; cursor:pointer; align-items:center; justify-content:center; transition:opacity 0.2s ease;">&#8250;</button>
   <div id="lightbox-img-scroll" style="max-width:90%; max-height:90%; overflow:hidden;" onclick="event.stopPropagation();">
     <div id="lightbox-img-wrap" style="position:relative; display:inline-block;">
-      <img id="lightbox-img" src="" alt="" onclick="handleLightboxImgClick(event)" style="max-width:100%; max-height:80vh; border-radius:8px; display:block; transition:opacity 0.15s ease;">
-      <video id="lightbox-video" controls playsinline style="display:none; max-width:90vw; max-height:90vh; border-radius:8px;"></video>
+      <img id="lightbox-img" src="" alt="" onclick="handleLightboxImgClick(event)" style="max-width:100%; max-height:80vh; border-radius:0; display:block; transition:opacity 0.15s ease;">
+      <video id="lightbox-video" controls playsinline style="display:none; max-width:90vw; max-height:90vh; border-radius:0;"></video>
       <div id="lightbox-compare" style="display:none; width:280px; max-width:90vw;" onclick="event.stopPropagation();">
         <div class="comparison-slider" style="box-shadow:none;">
           <div class="slider-clip">
@@ -1396,10 +1696,11 @@ if (location.search.indexOf('home=rows') === -1) document.documentElement.classL
 </nav>
 
 <!-- HOME PAGE -->
-<section class="page active" id="home">
+<section class="page aligned active" id="home">
   <div class="hero">
     <div class="hero-name">
-      <img src="../site-design/hi-im-maya.webp" alt="Hi! I'm Maya Greenberg" style="width: 100%; height: auto; display: block;">
+      <img src="../site-design/maya-name-only.webp" alt="Maya Greenberg" style="width: 100%; height: auto; display: block;">
+      <span class="hero-hi">Hi! I'm</span>
       <span class="hero-line-cover" aria-hidden="true"></span>
     </div>
     <div class="tagline">
@@ -1413,7 +1714,12 @@ if (location.search.indexOf('home=rows') === -1) document.documentElement.classL
     </div>
   </div>
 
-  <div class="project-list">
+  <div class="home-tabs" role="tablist" aria-label="Work">
+    <button type="button" class="home-tab active" role="tab" id="tabProjects" aria-selected="true" aria-controls="homeProjects" data-tab="projects">Projects</button>
+    <button type="button" class="home-tab" role="tab" id="tabExplorations" aria-selected="false" aria-controls="homeExplorations" data-tab="explorations">Explorations</button>
+  </div>
+
+  <div class="project-list" id="homeProjects" role="tabpanel" aria-labelledby="tabProjects">
     <div class="project-row bg-orange" data-project="oh-shoot">
       <div class="project-thumb"><img src="../oh-shoot/oh-shoot.webp" alt="Oh Shoot"></div>
       <div class="project-info">
@@ -1454,16 +1760,106 @@ if (location.search.indexOf('home=rows') === -1) document.documentElement.classL
         <p>Handmade, raw packaging for Noga Erez's fully acoustic Kids album, printed and assembled entirely by hand.</p>
       </div>
     </div>
-    <div class="project-row reverse bg-bonus" data-project="bonus">
-      <div class="project-thumb"><img src="../bonus/thumbnail-bonus.webp" alt="Bonus projects"></div>
+    <div class="project-row reverse bg-white" data-project="plastic-bag">
+      <div class="project-thumb"><img src="../plastic-bag/thumbnail.webp" alt="Foreign Substance"></div>
       <div class="project-info">
-        <div class="label">Extra work</div>
-        <h2>Bonus Projects</h2>
-        <p>Side pieces in illustration, motion and stop motion.</p>
+        <div class="label">Visual research and installation</div>
+        <h2>Foreign Substance</h2>
+        <p>An exploration of the plastic bag through photography, material experiments, typography and motion.</p>
+      </div>
+    </div>
+    <div class="project-row bg-white" data-project="mom">
+      <div class="project-thumb"><img src="../mom/thumbnail.webp" alt="My Mother at 24"></div>
+      <div class="project-info">
+        <div class="label">Visual Storytelling / Mixed Media</div>
+        <h2>My Mother at 24</h2>
+        <p>A portrait of my mother at my age, rebuilt from conversations, photographs and everyday objects.</p>
+      </div>
+    </div>
+    <div class="project-row bg-white" data-project="tasky">
+      <div class="project-thumb"><img src="../tasky/logo/tasky-project-cover.svg" alt="Tasky"></div>
+      <div class="project-info">
+        <div class="label">Product Design / UX/UI / Development</div>
+        <h2>Tasky</h2>
+        <p>A personal task management system that takes the initiative.</p>
       </div>
     </div>
   </div>
-  
+
+  <div class="explorations" id="homeExplorations" role="tabpanel" aria-labelledby="tabExplorations" hidden>
+    <div class="explorations-inner">
+    <div class="bonus-frame">
+      <p class="bonus-kind">Illustration · colored pencils</p>
+      <h3><span class="bonus-num">01</span>The Giraffe and the Caterpillar</h3>
+      <p class="bonus-subtitle">Inspired by Kitty Crowther</p>
+      <div class="bonus-illustration-row">
+        <div class="screen-img-wrap" onclick="openWireframeLightbox('../bonus/snail-1.webp', bonusGallery, 0, 'The Giraffe and the Caterpillar')">
+          <img class="screen-img" src="../bonus/snail-1.webp" alt="Illustration 1">
+          <div class="zoom-overlay"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+        </div>
+        <div class="screen-img-wrap" onclick="openWireframeLightbox('../bonus/snail-2.webp', bonusGallery, 1, 'The Giraffe and the Caterpillar')">
+          <img class="screen-img" src="../bonus/snail-2.webp" alt="Illustration 2">
+          <div class="zoom-overlay"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+        </div>
+        <div class="screen-img-wrap" onclick="openWireframeLightbox('../bonus/snail-3.webp', bonusGallery, 2, 'The Giraffe and the Caterpillar')">
+          <img class="screen-img" src="../bonus/snail-3.webp" alt="Illustration 3">
+          <div class="zoom-overlay"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+        </div>
+        <div class="screen-img-wrap" onclick="openWireframeLightbox('../bonus/snail-4.webp', bonusGallery, 3, 'The Giraffe and the Caterpillar')">
+          <img class="screen-img" src="../bonus/snail-4.webp" alt="Illustration 4">
+          <div class="zoom-overlay"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+        </div>
+        <div class="screen-img-wrap" onclick="openWireframeLightbox('../bonus/snail-5.webp', bonusGallery, 4, 'The Giraffe and the Caterpillar')">
+          <img class="screen-img" src="../bonus/snail-5.webp" alt="Illustration 5">
+          <div class="zoom-overlay"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bonus-frame">
+      <p class="bonus-kind">Stop motion animation with felt puppets</p>
+      <h3><span class="bonus-num">02</span>Loves me, loves me not</h3>
+      <div class="bonus-video-row single">
+        <video controls playsinline preload="auto" data-scrollplay="sound">
+          <source src="../bonus/loves-me.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+
+    <div class="bonus-frame">
+      <p class="bonus-kind">Claymation</p>
+      <h3><span class="bonus-num">03</span>The Hole</h3>
+      <div class="bonus-video-row single">
+        <video controls playsinline muted loop preload="none" data-scrollplay poster="../bonus/the-hole-poster.webp" width="1920" height="1080">
+          <source src="../bonus/the-hole.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+
+    <div class="bonus-frame pluralist">
+      <p class="bonus-kind">Graphic Design / Visual Language</p>
+      <h3><span class="bonus-num">04</span>Pluralist Chef</h3>
+      <p class="bonus-subtitle">The brief was to combine a profession with a school of thought. I chose a pluralist chef, using simple geometric shapes and overlapping colors to express diversity and coexistence through a series of kitchen objects.</p>
+      <div class="pc-layout">
+        <img class="pc-type" onclick="openLightbox(this.currentSrc || this.src, pcGallery, 0, 'Pluralist Chef')" src="../bonus/pluralist-chef-typography.webp" width="2000" height="826" alt="Pluralist Chef typographic exploration" loading="lazy" decoding="async">
+        <img class="pc-poster" onclick="openLightbox(this.currentSrc || this.src, pcGallery, 1, 'Pluralist Chef')" src="../bonus/pluralist-chef-poster.webp" width="1714" height="2400" alt="Pluralist Chef poster" loading="lazy" decoding="async">
+      </div>
+    </div>
+
+    <div class="bonus-frame" style="margin-bottom:0;">
+      <p class="bonus-kind">Film &amp; motion</p>
+      <h3><span class="bonus-num">05</span>Fuck Club</h3>
+      <p class="bonus-subtitle">A reinterpretation of the IKEA scene from Fight Club, replacing furniture with men as a commentary on objectification in gay dating apps.</p>
+      <p class="bonus-role">My role: Cinematography, editing and visual effects using After Effects and Premiere Pro.</p>
+      <div class="bonus-video-row single">
+        <video controls playsinline muted loop preload="none" data-scrollplay poster="../bonus/fuck-club-poster.webp" width="1920" height="1080">
+          <source src="../bonus/fuck-club.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  </div>
+  </div>
+
   <footer class="site-footer" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--sp-3); padding:22px 60px; border-top:1px solid var(--line); margin-top:100px; font-size: var(--fs-sm); color: var(--text-muted);">
     <div style="font-weight:600; color: var(--ink);">Let's connect!</div>
     <div style="display:flex; align-items:center; gap:var(--sp-7);">
@@ -2124,7 +2520,7 @@ if (location.search.indexOf('home=rows') === -1) document.documentElement.classL
       </div>
       <div class="screen-item wf-wide">
         <p class="spicehaus-screen-title">App</p>
-        <div class="screen-img-wrap" onclick="openWireframeLightbox('../the-final-dinner/black-app-wireframe.webp', finalDinnerWireframesGallery, 1, 'Wireframes')" style="border:1px solid var(--line); border-radius:6px; overflow:hidden;">
+        <div class="screen-img-wrap" onclick="openWireframeLightbox('../the-final-dinner/black-app-wireframe.webp', finalDinnerWireframesGallery, 1, 'Wireframes')" style="border:1px solid var(--line); border-radius:0; overflow:hidden;">
           <img class="screen-img" src="../the-final-dinner/black-app-wireframe.webp" alt="App wireframe">
           <div class="zoom-overlay"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
         </div>
@@ -2134,7 +2530,7 @@ if (location.search.indexOf('home=rows') === -1) document.documentElement.classL
 
   <div class="detail-section">
     <h3 style="text-align:center; margin-bottom: var(--sp-6);">Color exploration</h3>
-    <div class="mobile-2up-row" style="border:1px solid var(--line); border-radius:16px; padding:var(--sp-6); display:flex; align-items:flex-start; justify-content:center; gap:var(--sp-5); flex-wrap:wrap;">
+    <div class="mobile-2up-row" style="border:1px solid var(--line); border-radius:0; padding:var(--sp-6); display:flex; align-items:flex-start; justify-content:center; gap:var(--sp-5); flex-wrap:wrap;">
       <div class="screen-item" style="flex:1; min-width:180px;">
         <p class="spicehaus-screen-title">Card</p>
         <div class="screen-img-wrap" onclick="openLightbox('../the-final-dinner/card-color-options.webp', finalDinnerColorGallery, 0, 'Color exploration')">
@@ -2264,68 +2660,174 @@ if (location.search.indexOf('home=rows') === -1) document.documentElement.classL
   </footer>
 </section>
 
-<!-- PROJECT DETAIL: BONUS PROJECTS -->
-<section class="page aligned" id="project-bonus">
-  <div class="detail-hero framed" style="margin-bottom:0;">
-    <h1 style="font-size: var(--fs-h1); margin:0 0 6px;">Bonus Projects</h1>
-    <div class="meta">Extra work</div>
-    <p class="summary">A few smaller pieces made along the way: illustration, motion, and stop motion. A bit of hand drawn, tactile work between the digital.</p>
+<!-- PROJECT DETAIL: PLASTIC BAG -->
+<section class="page aligned" id="project-plastic-bag">
+  <div class="detail-hero framed pb-intro">
+    <h1>Foreign Substance</h1>
+    <div class="meta">Visual research and installation</div>
+    <p class="summary">What started as an assignment to document a route from my everyday life turned into an exploration of an object I kept noticing along the way: the plastic bag.</p>
+    <p class="summary">Through photography, material experiments, typography and motion, I explored its visual qualities, materiality and temporary nature.</p>
   </div>
 
-  <div class="detail-section" style="margin-top: 30px;">
-    <div class="bonus-frame">
-      <p class="bonus-kind">Illustration · colored pencils</p>
-      <h3><span class="bonus-num">01</span>The Giraffe and the Caterpillar</h3>
-      <p class="bonus-subtitle">Inspired by Kitty Crowther</p>
-      <div class="bonus-illustration-row">
-        <div class="screen-img-wrap" onclick="openWireframeLightbox('../bonus/snail-1.webp', bonusGallery, 0, 'The Giraffe and the Caterpillar')">
-          <img class="screen-img" src="../bonus/snail-1.webp" alt="Illustration 1">
-          <div class="zoom-overlay"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
-        </div>
-        <div class="screen-img-wrap" onclick="openWireframeLightbox('../bonus/snail-2.webp', bonusGallery, 1, 'The Giraffe and the Caterpillar')">
-          <img class="screen-img" src="../bonus/snail-2.webp" alt="Illustration 2">
-          <div class="zoom-overlay"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
-        </div>
-        <div class="screen-img-wrap" onclick="openWireframeLightbox('../bonus/snail-3.webp', bonusGallery, 2, 'The Giraffe and the Caterpillar')">
-          <img class="screen-img" src="../bonus/snail-3.webp" alt="Illustration 3">
-          <div class="zoom-overlay"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
-        </div>
-        <div class="screen-img-wrap" onclick="openWireframeLightbox('../bonus/snail-4.webp', bonusGallery, 3, 'The Giraffe and the Caterpillar')">
-          <img class="screen-img" src="../bonus/snail-4.webp" alt="Illustration 4">
-          <div class="zoom-overlay"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
-        </div>
-        <div class="screen-img-wrap" onclick="openWireframeLightbox('../bonus/snail-5.webp', bonusGallery, 4, 'The Giraffe and the Caterpillar')">
-          <img class="screen-img" src="../bonus/snail-5.webp" alt="Illustration 5">
-          <div class="zoom-overlay"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
-        </div>
+  <div class="detail-media pb-sec pb-first">
+    <img src="../plastic-bag/final-installation.webp" width="2400" height="1892" alt="The final installation" decoding="async">
+    <p class="pb-lead">I wanted to create an installation that invited visitors to look closer, touch, unfold and explore.</p>
+    <p class="pb-lead">The research and earlier experiments became part of the installation itself. Research materials were tucked inside the canvas tote, a booklet with a plastic cover held the original photographs, and a paper bag unfolded to reveal a collection of bags arranged by color.</p>
+  </div>
+
+  <div class="detail-media pb-sec">
+    <h3>Opening titles</h3>
+    <p class="pb-lead">Three opening title sequences for a fictional series, exploring the visual qualities of plastic through practical effects.</p>
+    <div class="pb-films">
+      <video controls playsinline preload="none" poster="../bonus/episode-1.webp" width="1920" height="1080"><source src="../bonus/episode-1.mp4" type="video/mp4"></video>
+      <div class="pb-thumbs">
+        <button type="button" class="pb-thumb active" data-src="../bonus/episode-1.mp4" data-poster="../bonus/episode-1.webp" aria-label="Play film 01"><img src="../bonus/episode-1.webp" width="1883" height="1059" alt="" loading="lazy" decoding="async"><span>01</span></button>
+        <button type="button" class="pb-thumb" data-src="../bonus/episode-2.mp4" data-poster="../bonus/episode-2.webp" aria-label="Play film 02"><img src="../bonus/episode-2.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"><span>02</span></button>
+        <button type="button" class="pb-thumb" data-src="../bonus/episode-3.mp4" data-poster="../bonus/episode-3.webp" aria-label="Play film 03"><img src="../bonus/episode-3.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"><span>03</span></button>
       </div>
     </div>
+  </div>
 
-    <div class="bonus-frame">
-      <p class="bonus-kind">Motion</p>
-      <h3><span class="bonus-num">02</span>Foreign Substance</h3>
-      <p class="bonus-subtitle">Mock opening titles for a fictional series, made with plastic bags and practical effects</p>
-      <div class="bonus-video-row" id="foreignSubstance">
-        <video controls playsinline preload="auto" poster="../bonus/episode-1.webp">
-          <source src="../bonus/episode-1.mp4" type="video/mp4">
-        </video>
-        <video controls playsinline preload="auto" poster="../bonus/episode-2.webp">
-          <source src="../bonus/episode-2.mp4" type="video/mp4">
-        </video>
-        <video controls playsinline preload="auto" poster="../bonus/episode-3.webp">
-          <source src="../bonus/episode-3.mp4" type="video/mp4">
-        </video>
+  <div class="detail-media pb-sec">
+    <h3>Typographic posters</h3>
+    <p class="pb-lead">Hebrew letterforms created by physically shaping and photographing plastic bags.</p>
+    <div class="pb-posters">
+      <img class="pb-frame" src="../plastic-bag/typographic-poster-white.webp" width="1800" height="2546" alt="White typographic poster" loading="lazy" decoding="async">
+      <img src="../plastic-bag/typographic-poster-black.webp" width="1800" height="2546" alt="Black typographic poster" loading="lazy" decoding="async">
+    </div>
+  </div>
+
+  <div class="detail-media pb-sec pb-install-video">
+      <video controls playsinline preload="none" poster="../plastic-bag/final-installation-poster.webp" width="1920" height="1080" data-scrollplay muted loop><source src="../plastic-bag/final-installation.mp4" type="video/mp4"></video>
+  </div>
+
+  <div class="detail-media pb-sec">
+    <h3>Physical objects</h3>
+    <div class="pb-objects">
+      <figure class="pb-tote">
+        <div class="pb-fader" id="pbTote" role="button" tabindex="0" aria-label="Switch between the two sides of the tote">
+          <img class="is-on" src="../plastic-bag/canvas-tote-new.webp" width="1086" height="1448" alt="Hand-printed natural cotton tote bag, clean bag print" loading="lazy" decoding="async">
+          <img src="../plastic-bag/canvas-tote-used.webp" width="1086" height="1448" alt="Hand-printed natural cotton tote bag, crumpled bag print" loading="lazy" decoding="async">
+        </div>
+        <figcaption><strong>Hand-printed natural cotton tote bag</strong>A reusable tote carrying acrylic illustrations of a new and a used disposable bag.</figcaption>
+      </figure>
+      <figure class="pb-booklet">
+        <div class="pb-booklet-box"><img src="../plastic-bag/photographic-booklet.webp" width="1280" height="960" alt="Animated photographic booklet with a plastic cover" loading="lazy" decoding="async"></div>
+        <figcaption><strong>Booklet</strong>First documentation of the bags found along my route.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="detail-media pb-sec pb-minor">
+    <h3>Material and motion explorations</h3>
+    <p class="pb-lead">Throughout the project, I experimented with material, scale and movement. Some of these explorations also became part of the final installation.</p>
+    <div class="pb-explore">
+      <video class="pb-v6" controls playsinline preload="none" poster="../plastic-bag/practical-effects-study-poster.webp" width="1280" height="720"><source src="../plastic-bag/practical-effects-study.mp4" type="video/mp4"></video>
+      <video class="pb-v6" controls playsinline preload="none" poster="../plastic-bag/floating-bags-study-poster.webp" width="1280" height="720"><source src="../plastic-bag/floating-bags-study.mp4" type="video/mp4"></video>
+    </div>
+    <div class="pb-explore-row">
+      <figure style="--ar: 0.75">
+        <img src="../plastic-bag/early-installation.webp" width="1086" height="1448" alt="The preliminary installation" loading="lazy" decoding="async">
+        <figcaption>Preliminary installation.</figcaption>
+      </figure>
+      <figure style="--ar: 0.75">
+        <img src="../plastic-bag/paper-bag-large.webp" width="1086" height="1448" alt="Crumpled paper in the shape of a bag" loading="lazy" decoding="async">
+        <figcaption>Paper study exploring form and scale.</figcaption>
+      </figure>
+      <figure style="--ar: 1.778">
+        <video controls playsinline preload="none" poster="../plastic-bag/supermarket-video-art-poster.webp" width="1920" height="1080"><source src="../plastic-bag/supermarket-video-art.mp4" type="video/mp4"></video>
+        <figcaption>A video art piece exploring disposable bags as products in their own right.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="detail-media pb-sec pb-research-sec">
+    <h3>Research and process</h3>
+    <p class="pb-lead">I began by photographing bags in their everyday surroundings, isolating and arranging them by shape and color.</p>
+    <div class="pb-research">
+      <figure class="pb-long">
+        <button type="button" class="pb-zoom" onclick="openLightbox('../plastic-bag/bag-archive.webp', pbArchiveGallery, 0, 'Plastic bag collection')" aria-label="Enlarge the plastic bag collection">
+          <img src="../plastic-bag/bag-archive.webp" width="1574" height="4961" alt="A long vertical composition of isolated bags arranged by color" loading="lazy" decoding="async">
+        </button>
+        <figcaption>First graphic isolation of the bags from the research.</figcaption>
+      </figure>
+      <div class="pb-research-main">
+    <div class="pb-strip" aria-label="Isolated bag studies">
+      <div class="pb-strip-track">
+        <img src="../plastic-bag/strip-1.webp" alt="Isolated bag study 1" loading="lazy" decoding="async">
+        <img src="../plastic-bag/strip-2.webp" alt="Isolated bag study 2" loading="lazy" decoding="async">
+        <img src="../plastic-bag/strip-3.webp" alt="Isolated bag study 3" loading="lazy" decoding="async">
+        <img src="../plastic-bag/strip-4.webp" alt="Isolated bag study 4" loading="lazy" decoding="async">
+        <img src="../plastic-bag/strip-5.webp" alt="Isolated bag study 5" loading="lazy" decoding="async">
+        <img src="../plastic-bag/strip-6.webp" alt="Isolated bag study 6" loading="lazy" decoding="async">
+        <img src="../plastic-bag/strip-7.webp" alt="Isolated bag study 7" loading="lazy" decoding="async">
+        <img src="../plastic-bag/strip-8.webp" alt="Isolated bag study 8" loading="lazy" decoding="async">
       </div>
     </div>
-
-    <div class="bonus-frame" style="margin-bottom:0;">
-      <p class="bonus-kind">Stop motion animation with felt puppets</p>
-      <h3><span class="bonus-num">03</span>Loves me, loves me not</h3>
-      <div class="bonus-video-row single">
-        <video controls playsinline preload="auto" data-scrollplay="sound">
-          <source src="../bonus/loves-me.mp4" type="video/mp4">
-        </video>
+    <figure class="pb-scans-fig">
+      <div class="pb-scans">
+        <img src="../plastic-bag/research-dark-scan.webp" width="1200" height="1715" alt="Scan of a plastic bag on a dark background" loading="lazy" decoding="async">
+        <img src="../plastic-bag/research-text-scan.webp" width="1200" height="1715" alt="Scan of a printed plastic bag" loading="lazy" decoding="async">
+        <img src="../plastic-bag/research-scan.webp" width="1200" height="1715" alt="Scan of a plastic bag" loading="lazy" decoding="async">
       </div>
+      <figcaption>Material and texture studies</figcaption>
+    </figure>
+      </div>
+    </div>
+    <!-- Behind the scenes: waiting for 20260510_035139, 035608, 035508 and 035529 (webp). Add them here in one row, caption: Shaping Hebrew letters by hand using plastic bags. -->
+  </div>
+
+  <footer class="site-footer" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--sp-3); padding:22px 60px; border-top:1px solid var(--line); margin-top:100px; font-size: var(--fs-sm); color: var(--text-muted);">
+    <div style="font-weight:600; color: var(--ink);">Let's connect!</div>
+    <div style="display:flex; align-items:center; gap:var(--sp-7);">
+      <a href="#" onclick="copyEmail(event, this)" style="color: var(--text-soft); text-decoration:none;">Email</a>
+      <a href="https://www.linkedin.com/in/greenbergmaya/" target="_blank" style="color: var(--text-soft); text-decoration:none;">LinkedIn</a>
+      <span class="copyright" style="font-size: var(--fs-sm); color: var(--text-muted);">&copy; 2026 Maya Greenberg</span>
+    </div>
+  </footer>
+</section>
+
+<!-- PROJECT DETAIL: MY MOTHER AT 24 -->
+<section class="page aligned" id="project-mom">
+  <div class="detail-hero framed">
+    <h1>My Mother at 24</h1>
+    <p class="pm-sub">By me, at 24.</p>
+    <div class="meta">Visual Storytelling / Mixed Media</div>
+    <p class="summary">At 24, I set out to explore my mother's life at my age, through conversations, photographs and everyday objects.</p>
+  </div>
+
+  <div class="detail-media pm-sec">
+    <h3>Objects of a Time and Reconstructing Home</h3>
+    <p class="pm-lead">Hand-drawn objects from my mother's everyday life at 24, many of them tied to her army service, and a reconstruction of the first home she owned with my dad.<button type="button" class="pm-star" aria-expanded="false" aria-controls="pmHint" aria-label="A hint from my dad">*</button>
+      <span class="pm-pop" id="pmHint" role="note"><img src="../mom/hint.webp" width="1400" height="839" alt="A Google Maps view of a building, circled in red by hand, with a Hebrew note" loading="lazy" decoding="async"><span>A little help from my dad: he marked their home for me on Google Maps.</span></span></p>
+    <p class="pm-lead pm-lead2">They lived modestly: a small house, a washing machine with a hose running to the toilet, a door that always stayed slightly ajar. An attempt to turn these stories into 2D line drawings inside a 3D space.</p>
+    <div class="pm-frame">
+      <img class="pm-poster" onclick="openWireframeLightbox(this.currentSrc || this.src, pmGallery, 0, 'My Mother at 24')" src="../mom/objects-poster.webp" width="2000" height="2831" alt="Nine hand-drawn objects from my mother's everyday life at 24" loading="lazy" decoding="async">
+      <video class="pm-house" controls playsinline preload="none" poster="../mom/house-poster.webp" width="768" height="1024"><source src="../mom/house.mp4" type="video/mp4"></video>
+    </div>
+  </div>
+
+  <div class="detail-media pm-sec">
+    <h3>A Letter to Her Younger Self</h3>
+    <p class="pm-lead">A video letter from my mother to her 24-year-old self, with a soundtrack she plays herself on the piano after years of not playing.</p>
+    <video class="pm-film" controls playsinline preload="none" poster="../mom/film-poster.webp" width="1920" height="1080"><source src="../mom/film.mp4" type="video/mp4"></video>
+  </div>
+
+  <div class="detail-media pm-sec" style="margin-bottom:0;">
+    <h3>Behind the scenes and final presentation</h3>
+    <div class="pm-row">
+      <figure style="--ar: 0.75">
+        <img onclick="openWireframeLightbox(this.currentSrc || this.src, pmGallery, 1, 'My Mother at 24')" src="../mom/cutouts-bts.webp" width="1800" height="2400" alt="Physical cutouts and archival photographs laid out for the film" loading="lazy" decoding="async">
+        <figcaption>Behind the scenes: physical cutouts and archival photographs.</figcaption>
+      </figure>
+      <figure style="--ar: 0.75">
+        <img onclick="openLightbox(this.currentSrc || this.src, pmShowGallery, 0, 'My Mother at 24')" src="../mom/mom-ipad.webp" width="1086" height="1448" alt="The illustrated poster on the wall with the animated reconstruction on an iPad below" loading="lazy" decoding="async">
+        <figcaption>Final presentation: illustrated poster and animated reconstruction.</figcaption>
+      </figure>
+      <figure style="--ar: 0.75">
+        <img onclick="openLightbox(this.currentSrc || this.src, pmShowGallery, 1, 'My Mother at 24')" src="../mom/mom-original-drawings.webp" width="1086" height="1448" alt="The illustrated poster above the original hand-drawn objects on a plinth" loading="lazy" decoding="async">
+        <figcaption>Illustrated poster alongside the original hand-drawn objects.</figcaption>
+      </figure>
     </div>
   </div>
 
@@ -2338,6 +2840,165 @@ if (location.search.indexOf('home=rows') === -1) document.documentElement.classL
     </div>
   </footer>
 </section>
+
+<!-- TASKY -->
+<section class="page aligned" id="project-tasky">
+  <div class="detail-hero framed tk-hero">
+    <h1><img src="../tasky/logo/wordmark.svg" alt="Tasky" width="360" height="130"></h1>
+    <div class="meta">Product Design / UX/UI / Visual Identity / Development &middot; Personal Project</div>
+    <p class="tk-headline">Managing tasks shouldn't be another task.</p>
+    <p class="summary">A task app I built for myself. Instead of waiting for me to plan, it knows my schedule, asks for tasks at the right moment and keeps what matters in sight.</p>
+  </div>
+
+  <div class="detail-media tk-sec tk-hero-stage">
+    <img src="../tasky/site/shenkar-tab.webp" width="491" height="1077" alt="Academic tasks in Tasky, as a list colored by course" decoding="async">
+    <img src="../tasky/site/tasks-tab.webp" width="469" height="1023" alt="Everyday tasks in Tasky, as color-coded cards" decoding="async">
+  </div>
+
+  <div class="detail-media tk-sec">
+    <h3>The concept</h3>
+    <p class="tk-lead">What if I didn't have to remember to remember?</p>
+    <div class="tk-compare">
+      <p class="tk-col tk-new">Asks me for tasks after class.</p>
+      <p class="tk-col tk-new">Plans around my timetable.</p>
+      <p class="tk-col tk-new">Keeps the next task in sight.</p>
+    </div>
+  </div>
+
+  <div class="detail-media tk-sec">
+    <h3>Three moments that matter</h3>
+    <p class="timeline-hint tk-hint">Hover to play</p>
+    <div class="tk-keys" id="tkKeys">
+      <figure class="tk-key">
+        <div class="tk-key-screen"><video muted playsinline preload="metadata" poster="../tasky/site/poster-speak.webp" width="540" height="1170"><source src="../tasky/site/speak.mp4" type="video/mp4"></video></div>
+        <figcaption><strong>Speak it</strong>A new task in seconds, by voice.</figcaption>
+      </figure>
+      <figure class="tk-key">
+        <div class="tk-key-screen"><video muted playsinline preload="metadata" poster="../tasky/site/poster-dismiss.webp" width="540" height="1170"><source src="../tasky/site/dismiss.mp4" type="video/mp4"></video></div>
+        <figcaption><strong>Hard to lose</strong>Swiping a reminder away never deletes the task.</figcaption>
+      </figure>
+      <figure class="tk-key">
+        <div class="tk-key-screen"><video muted playsinline preload="metadata" poster="../tasky/site/poster-next-week.webp" width="540" height="1170"><source src="../tasky/site/next-week.mp4" type="video/mp4"></video></div>
+        <figcaption><strong>Next week, sorted</strong>At the end of class, Tasky asks what is needed next week, so I don't have to plan.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="detail-media tk-sec">
+    <h3>Two spaces, different logic</h3>
+    <div class="tk-spaces">
+      <figure>
+        <div class="tk-panel"><img src="../tasky/tasky-everyday.svg" width="640" height="980" alt="Diagram of the everyday tasks structure: color-coded cards in two columns" loading="lazy" decoding="async"></div>
+        <figcaption><strong>Everyday</strong>Flexible, color-coded cards for errands and personal tasks.</figcaption>
+      </figure>
+      <figure>
+        <div class="tk-panel"><img src="../tasky/tasky-academic.svg" width="640" height="980" alt="Diagram of the academic tasks structure: an ordered vertical list colored by course" loading="lazy" decoding="async"></div>
+        <figcaption><strong>Academic</strong>An ordered list built on my timetable, colored by course.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="detail-media tk-sec">
+    <h3>Showing less, remembering more</h3>
+    <div class="tk-less">
+      <div class="tk-less-text">
+        <p class="tk-text">By default I see only my next assignment. The rest wait until I need them.</p>
+        <div class="tk-toggle" role="group" aria-label="Academic view">
+          <button type="button" class="is-on" data-v="0">Default</button><button type="button" data-v="1">Expanded</button>
+        </div>
+      </div>
+      <div class="tk-panel tk-less-stage"><div class="tk-less-view" id="tkLess">
+        <img class="is-on" src="../tasky/site/shenkar-minimized.webp" width="495" height="1077" alt="Academic tasks showing only the next assignment" loading="lazy" decoding="async">
+        <img src="../tasky/site/shenkar-tab.webp" width="491" height="1077" alt="Academic tasks expanded to show all upcoming assignments" loading="lazy" decoding="async">
+      </div></div>
+    </div>
+  </div>
+
+  <div class="detail-media tk-sec">
+    <h3>Designed around my routine</h3>
+    <div class="runthrough tk-run" id="tkFeat">
+      <div class="tk-phone">
+        <video class="tk-vid is-on" muted loop playsinline preload="metadata" poster="../tasky/site/poster-vacation.webp" width="540" height="1170" aria-hidden="true"><source src="../tasky/site/vacation.mp4" type="video/mp4"></video>
+        <video class="tk-vid" muted loop playsinline preload="none" poster="../tasky/site/poster-dual-task.webp" width="540" height="1170" aria-hidden="true"><source src="../tasky/site/dual-task.mp4" type="video/mp4"></video>
+        <video class="tk-vid" muted loop playsinline preload="none" poster="../tasky/site/poster-split-task.webp" width="540" height="1170" aria-hidden="true"><source src="../tasky/site/split-task.mp4" type="video/mp4"></video>
+        <video class="tk-vid" muted loop playsinline preload="none" poster="../tasky/site/poster-edit.webp" width="540" height="1170" aria-hidden="true"><source src="../tasky/site/edit.mp4" type="video/mp4"></video>
+        <video class="tk-vid" muted loop playsinline preload="none" poster="../tasky/site/poster-celebration.webp" width="540" height="1170" aria-hidden="true"><source src="../tasky/site/celebration.mp4" type="video/mp4"></video>
+      </div>
+      <div class="timeline-wrap">
+        <p class="timeline-hint">Hover a step to see it</p>
+        <ol class="timeline" id="tkTimeline">
+          <li data-i="0" class="active"><span class="tl-name">Taking a break</span><span class="tl-text">Holidays pause the academic schedule.</span></li>
+          <li data-i="1"><span class="tl-name">Connected tasks</span><span class="tl-text">Related tasks are managed together.</span></li>
+          <li data-i="2"><span class="tl-name">Breaking things down</span><span class="tl-text">One note becomes separate tasks.</span></li>
+          <li data-i="3"><span class="tl-name">Quick edits</span><span class="tl-text">Plans change, tasks follow.</span></li>
+          <li data-i="4"><span class="tl-name">Small wins</span><span class="tl-text">A little celebration for every done task.</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-media tk-sec">
+    <h3>Beyond the app</h3>
+    <div class="tk-split">
+      <p class="tk-text">Everyday and academic tasks look different in my notifications too.</p>
+      <div class="tk-notif-stage">
+        <img class="tk-pill tk-pill-a" src="../tasky/site/notif-everyday.webp" width="1024" height="193" alt="Android notification for an everyday task, with a green dot" loading="lazy" decoding="async">
+        <img class="tk-pill tk-pill-b" src="../tasky/site/notif-academic.webp" width="1024" height="192" alt="Android notification for an academic task, with its course label" loading="lazy" decoding="async">
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-media tk-sec">
+    <h3>One routine, two screens</h3>
+    <p class="tk-text">A web app, synced with the phone, for planning at the computer.</p>
+    <div class="tk-web">
+      <div class="tk-browser"><i></i><div class="tk-web-main tk-alt" data-ms="4200">
+        <img class="is-on" src="../tasky/site/web-shenkar-minimized.webp" width="1209" height="788" alt="Web app: focused academic view" loading="lazy" decoding="async">
+        <img src="../tasky/site/web-shenkar.webp" width="1209" height="788" alt="Web app: expanded academic view" loading="lazy" decoding="async">
+      </div></div>
+      <div class="tk-browser"><i></i><div class="tk-web-main tk-alt" data-ms="4200" data-delay="2100">
+        <img class="is-on" src="../tasky/site/web-tasks.webp" width="1209" height="788" alt="Web app: everyday tasks" loading="lazy" decoding="async">
+        <img src="../tasky/site/web-calendar-open.webp" width="1209" height="788" alt="Web app: choosing a date for a new task" loading="lazy" decoding="async">
+      </div></div>
+    </div>
+  </div>
+
+  <div class="detail-media tk-sec">
+    <h3>Visual identity</h3>
+    <div class="tk-id">
+      <div class="tk-id-primary">
+        <img class="tk-id-word" src="../tasky/logo/wordmark.svg" alt="Tasky wordmark" width="420" height="152">
+        <img class="tk-id-icon" src="../tasky/logo/icon.svg" alt="Tasky app icon" width="180" height="180">
+        <img class="tk-id-final" src="../tasky/logo/tasky-icon-final.svg" alt="Tasky icon with the full wordmark in white" width="96" height="96">
+      </div>
+      <div class="tk-letter">
+        <p class="tk-lead">A closer look at the letterform.</p>
+        <div class="tk-letter-row">
+          <img src="../tasky/site/t-top-sq.webp" width="1000" height="1000" alt="Close-up of the crossing of the t" loading="lazy" decoding="async">
+          <img src="../tasky/site/curve-sq.webp" width="1000" height="1000" alt="Close-up of the curved tail of the t" loading="lazy" decoding="async">
+          <img src="../tasky/site/t-sq.webp" width="1000" height="1000" alt="The full custom letter t" loading="lazy" decoding="async">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-media tk-sec" style="margin-bottom:0;">
+    <div class="tk-close">
+      <img src="../tasky/logo/wordmark-white-flower.svg" alt="Tasky" width="320" height="120">
+      <p>Still in daily use, and still being refined.</p>
+    </div>
+  </div>
+
+  <footer class="site-footer" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--sp-3); padding:22px 60px; border-top:1px solid var(--line); margin-top:100px; font-size: var(--fs-sm); color: var(--text-muted);">
+    <div style="font-weight:600; color: var(--ink);">Let's connect!</div>
+    <div style="display:flex; align-items:center; gap:var(--sp-7);">
+      <a href="#" onclick="copyEmail(event, this)" style="color: var(--text-soft); text-decoration:none;">Email</a>
+      <a href="https://www.linkedin.com/in/greenbergmaya/" target="_blank" style="color: var(--text-soft); text-decoration:none;">LinkedIn</a>
+      <span class="copyright" style="font-size: var(--fs-sm); color: var(--text-muted);">&copy; 2026 Maya Greenberg</span>
+    </div>
+  </footer>
+</section>
+
 
 <!-- ABOUT -->
 <section class="page" id="about">
@@ -2990,56 +3651,169 @@ if (location.search.indexOf('home=rows') === -1) document.documentElement.classL
     }, { threshold: 0.4 }).observe(grid);
   });
 
-  // Foreign Substance: while on screen, each episode plays a few seconds,
-  // muted, then hands over to the next. Hovering one keeps it playing and
-  // fades its sound in; leaving fades the sound out and the round goes on.
-  (function setUpForeignPreview() {
-    const row = document.getElementById('foreignSubstance');
-    if (!row) return;
-    const vids = [...row.querySelectorAll('video')];
-    const PREVIEW_MS = 4000;
-    let i = 0, timer = null, inView = false, hovered = null;
-    vids.forEach((v) => { v.muted = true; v.loop = true; });
-    function next() {
-      clearTimeout(timer);
-      if (!inView || hovered) return;
-      vids.forEach((v, k) => { if (k !== i) autoPause(v); });
-      const v = vids[i];
-      if (!v.dataset.userPaused) { v.muted = true; v.play().catch(() => {}); }
-      timer = setTimeout(() => { autoPause(v); i = (i + 1) % vids.length; next(); }, PREVIEW_MS);
+  // Foreign Substance: one player for the three films, chosen from the thumbnails.
+  // Nothing plays until a visitor asks; leaving the player's view pauses it.
+  document.querySelectorAll('.pb-films').forEach((box) => {
+    const main = box.querySelector('video');
+    const btns = [...box.querySelectorAll('.pb-thumb')];
+    function choose(k) {
+      btns.forEach((b, n) => { b.classList.toggle('active', n === k); b.setAttribute('aria-pressed', n === k); });
+      main.pause();
+      main.poster = btns[k].dataset.poster;
+      main.src = btns[k].dataset.src;
+      main.load();
+      main.play().catch(() => {});
     }
-    vids.forEach((v, k) => {
-      v.addEventListener('mouseenter', () => {
-        hovered = v;
-        clearTimeout(timer);
-        vids.forEach((o) => { if (o !== v) autoPause(o); });
-        v.muted = false;
-        fadeVolume(v, 0, 0.35);
-        v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
-      });
-      v.addEventListener('mouseleave', () => {
-        hovered = null;
-        fadeVolume(v, v.volume, 0, 500, () => { v.muted = true; });
-        i = (k + 1) % vids.length;
-        timer = setTimeout(next, 600);
-      });
-      // Phones: a tap selects an episode the way hovering does (see setUpTapVideos)
-      v.addEventListener('videoselect', () => {
-        hovered = v;
-        clearTimeout(timer);
-        vids.forEach((o) => { if (o !== v) autoPause(o); });
-      });
-      v.addEventListener('videodeselect', () => {
-        hovered = null;
-        i = (k + 1) % vids.length;
-        timer = setTimeout(next, 600);
-      });
+    btns.forEach((b, k) => b.addEventListener('click', () => { if (!b.classList.contains('active') || main.paused) choose(k); }));
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting) main.pause(); }, { threshold: 0 }).observe(main);
+  });
+  // Explorations frame: its thin line fades out while scrolling down and returns on the way back up
+  (function () {
+    const box = document.querySelector('.explorations');
+    if (!box) return;
+    function update() {
+      if (box.hidden) return;
+      const top = box.getBoundingClientRect().top;
+      // Fully visible while the frame starts below the top of the screen, gone after 500px of scrolling
+      const o = Math.max(0, Math.min(1, 1 + top / 500));
+      box.style.setProperty('--frame-o', o.toFixed(3));
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  })();
+  // Tasky: the routine timeline (same component as Oh Shoot) switches the phone video
+  (function () {
+    const root = document.getElementById('tkFeat');
+    if (!root) return;
+    const list = document.getElementById('tkTimeline');
+    const items = [...list.querySelectorAll('li')];
+    const vids = [...root.querySelectorAll('.tk-vid')];
+    let cur = 0, visible = false;
+    function mark() {
+      items.forEach((li, k) => { li.classList.toggle('active', k === cur); li.classList.toggle('done', k < cur); });
+      list.style.setProperty('--tl-progress', (items[cur].offsetTop + 2) + 'px');
+    }
+    function select(i) {
+      if (i === cur) return;
+      const prev = vids[cur];
+      cur = i; mark();
+      const v = vids[i];
+      v.currentTime = 0;
+      const show = () => { vids.forEach((x, k) => x.classList.toggle('is-on', k === i)); setTimeout(() => { if (prev !== vids[cur]) prev.pause(); }, 550); };
+      if (visible) { const pr = v.play(); if (pr && pr.then) pr.then(show).catch(show); else show(); } else show();
+    }
+    items.forEach((li, i) => {
+      li.tabIndex = 0;
+      li.addEventListener('mouseenter', () => { if (matchMedia('(hover: hover)').matches) select(i); });
+      li.addEventListener('click', () => select(i));
+      li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(i); } });
     });
-    new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting;
-      if (inView) next();
-      else { clearTimeout(timer); vids.forEach(autoPause); }
-    }, { threshold: 0.4 }).observe(row);
+    mark();
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) { vids[cur].play().catch(() => {}); } else vids.forEach((v) => v.pause());
+    }, { threshold: 0.25 }).observe(root.querySelector('.tk-phone'));
+  })();
+  // Tasky: three key moments play one after another while on screen;
+  // hovering (or tapping) one takes over, and the sweep resumes after a while
+  (function () {
+    const grid = document.getElementById('tkKeys');
+    if (!grid) return;
+    const cards = [...grid.querySelectorAll('.tk-key')];
+    const vids = cards.map((c) => c.querySelector('video'));
+    let i = 0, inView = false, userHere = false, idle = null;
+    function on(k) {
+      grid.classList.add('is-playing');
+      cards.forEach((c, j) => c.classList.toggle('is-on', j === k));
+      vids.forEach((v, j) => { if (j !== k) v.pause(); });
+      vids[k].currentTime = 0;
+      vids[k].play().catch(() => {});
+    }
+    function off() { grid.classList.remove('is-playing'); cards.forEach((c) => c.classList.remove('is-on')); vids.forEach((v) => v.pause()); }
+    vids.forEach((v, k) => v.addEventListener('ended', () => {
+      if (userHere) { if (cards[k].classList.contains('is-on')) { v.currentTime = 0; v.play().catch(() => {}); } return; }
+      if (!inView) return;
+      i = (k + 1) % cards.length; on(i);
+    }));
+    cards.forEach((c, k) => {
+      c.addEventListener('mouseenter', () => { userHere = true; clearTimeout(idle); i = k; on(k); });
+      c.addEventListener('click', () => { userHere = true; clearTimeout(idle); i = k; on(k); idle = setTimeout(() => { userHere = false; }, 8000); });
+    });
+    grid.addEventListener('mouseleave', () => {
+      off();
+      clearTimeout(idle);
+      idle = setTimeout(() => { userHere = false; if (inView) { i = (i + 1) % cards.length; on(i); } }, 8000);
+    });
+    new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      if (inView && !userHere) on(i); else if (!inView) off();
+    }, { threshold: 0.4 }).observe(grid);
+  })();
+  (function () {
+    const view = document.getElementById('tkLess');
+    if (view) {
+      const imgs = [...view.querySelectorAll('img')], bs = [...document.querySelectorAll('.tk-toggle button')];
+      let k = 0, timer = null, touched = false;
+      const set = (i) => { k = i; imgs.forEach((m, j) => m.classList.toggle('is-on', j === i)); bs.forEach((b, j) => b.classList.toggle('is-on', j === i)); };
+      bs.forEach((b, i) => b.addEventListener('click', () => { touched = true; clearInterval(timer); set(i); }));
+      new IntersectionObserver(([e]) => { clearInterval(timer); if (e.isIntersecting && !touched) timer = setInterval(() => set(1 - k), 3600); }, { threshold: 0.4 }).observe(view);
+    }
+    document.querySelectorAll('#project-tasky .tk-alt').forEach((web) => {
+      const imgs = [...web.querySelectorAll('img')]; let k = 0, timer = null, wait = null;
+      const flip = () => { k = 1 - k; imgs.forEach((m, j) => m.classList.toggle('is-on', j === k)); };
+      new IntersectionObserver(([e]) => {
+        clearInterval(timer); clearTimeout(wait);
+        if (e.isIntersecting) wait = setTimeout(() => { timer = setInterval(flip, +web.dataset.ms || 4200); }, +web.dataset.delay || 0);
+      }, { threshold: 0.4 }).observe(web);
+    });
+  })();
+  // My Mother at 24: the small asterisk opens a hint photo on hover or tap
+  (function () {
+    const star = document.querySelector('.pm-star'), pop = document.getElementById('pmHint');
+    if (!star || !pop) return;
+    const set = (o) => { pop.classList.toggle('is-open', o); star.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+    star.addEventListener('click', (e) => { e.stopPropagation(); set(!pop.classList.contains('is-open')); });
+    document.addEventListener('click', (e) => { if (!pop.contains(e.target)) set(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  })();
+  // No orphans: tie the last two words of every text block together so a single word never sits alone
+  (function () {
+    function lastText(el) {
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+      let n, last = null;
+      while ((n = w.nextNode())) if (n.nodeValue.trim()) last = n;
+      return last;
+    }
+    function tie(root) {
+      root.querySelectorAll('p, li, figcaption, h1, h2, h3, h4, .label, .meta, .summary, .bonus-subtitle').forEach((el) => {
+        if (el.dataset.tied) return;
+        el.dataset.tied = '1';
+        const t = lastText(el);
+        if (!t) return;
+        const v = t.nodeValue.replace(/\s+$/, '');
+        const i = v.lastIndexOf(' ');
+        if (i > 0 && v.slice(0, i).trim().indexOf(' ') !== -1 || (i > 0 && v.length > 14)) {
+          t.nodeValue = v.slice(0, i) + '\u00A0' + v.slice(i + 1) + t.nodeValue.slice(v.length);
+        }
+      });
+    }
+    tie(document);
+  })();
+  // Research strip: duplicate the images once so the band loops without a jump
+  document.querySelectorAll('.pb-strip-track').forEach((t) => {
+    [...t.children].forEach((im) => { const c = im.cloneNode(); c.alt = ''; c.setAttribute('aria-hidden', 'true'); t.appendChild(c); });
+  });
+  // Hand-printed tote: the two sides fade into each other on their own; a click switches too
+  (function () {
+    const box = document.getElementById('pbTote');
+    if (!box) return;
+    const imgs = [...box.querySelectorAll('img')];
+    let side = 0, timer = null, onScreen = false;
+    function show(n) { side = n; imgs.forEach((im, k) => im.classList.toggle('is-on', k === n)); }
+    function start() { clearInterval(timer); timer = setInterval(() => show(1 - side), 3200); }
+    box.addEventListener('click', () => { show(1 - side); if (onScreen) start(); });
+    box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(1 - side); } });
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) start(); else clearInterval(timer); }, { threshold: 0.3 }).observe(box);
   })();
 
   // Spicehaus user flow: while on screen, the steps that have a recording
@@ -3259,7 +4033,7 @@ if (location.search.indexOf('home=rows') === -1) document.documentElement.classL
       slide.style.cssText = `flex:0 0 ${boxW}px; width:${boxW}px; height:${boxH}px; display:flex; align-items:center; justify-content:center;`;
       const im = document.createElement('img');
       im.src = src;
-      im.style.cssText = 'max-width:100%; max-height:100%; border-radius:8px; display:block;';
+      im.style.cssText = 'max-width:100%; max-height:100%; border-radius:0; display:block;';
       slide.appendChild(im);
       stripEl.appendChild(slide);
     });
@@ -3424,6 +4198,10 @@ if (location.search.indexOf('home=rows') === -1) document.documentElement.classL
     }, 8000);
   }
 
+  const pmGallery = ['../mom/objects-poster.webp', '../mom/cutouts-bts.webp'];
+  const pmShowGallery = ['../mom/mom-ipad.webp', '../mom/mom-original-drawings.webp'];
+  const pcGallery = ['../bonus/pluralist-chef-typography.webp', '../bonus/pluralist-chef-poster.webp'];
+  const pbArchiveGallery = ['../plastic-bag/bag-archive.webp'];
   const bonusGallery = ['../bonus/snail-1.webp', '../bonus/snail-2.webp', '../bonus/snail-3.webp', '../bonus/snail-4.webp', '../bonus/snail-5.webp'];
 
   const ohShootFlowGallery = [
@@ -3584,6 +4362,8 @@ if (location.search.indexOf('home=rows') === -1) document.documentElement.classL
     positionNextProjectButton();
     syncPageVideos();
 
+    if (id === 'home' && pushHistory && typeof setHomeTab === 'function') setHomeTab('projects', false);
+
     if (id === 'about') {
       requestAnimationFrame(fitAboutContent);
     }
@@ -3663,6 +4443,41 @@ if (location.search.indexOf('home=rows') === -1) document.documentElement.classL
   window.addEventListener('popstate', (e) => {
     const id = (e.state && e.state.page) || 'home';
     showPage(id, false);
+    if (id === 'home') setHomeTab((e.state && e.state.tab) || 'projects', false);
+  });
+
+  // Home tabs: Projects (the grid) and Explorations (the Bonus pieces). Only the content
+  // under the tabs swaps; the header, hero and tabs stay put. Each switch is a history entry,
+  // so the browser's back and forward buttons walk through the tabs.
+  function setHomeTab(tab, pushHistory) {
+    if (tab !== 'explorations') tab = 'projects';
+    const projects = document.getElementById('homeProjects');
+    const explorations = document.getElementById('homeExplorations');
+    const showExplorations = tab === 'explorations';
+    const incoming = showExplorations ? explorations : projects;
+    const outgoing = showExplorations ? projects : explorations;
+    const changed = incoming.hidden;
+    outgoing.hidden = true;
+    incoming.hidden = false;
+    if (changed) {
+      incoming.classList.remove('home-pane-in'); void incoming.offsetWidth; incoming.classList.add('home-pane-in');
+      explorations.querySelectorAll('video').forEach(autoPause);
+    }
+    document.querySelectorAll('.home-tab').forEach((b) => {
+      const on = b.dataset.tab === tab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (pushHistory) history.pushState({ page: 'home', tab: tab }, '', '#' + (showExplorations ? 'explorations' : 'home'));
+    else if (showExplorations && location.hash !== '#explorations') history.replaceState({ page: 'home', tab: tab }, '', '#explorations');
+    if (typeof syncPageVideos === 'function') syncPageVideos();
+  }
+  document.querySelectorAll('.home-tab').forEach((b) => {
+    b.addEventListener('click', () => {
+      const tab = b.dataset.tab;
+      const current = document.getElementById('homeExplorations').hidden ? 'projects' : 'explorations';
+      if (tab !== current) setHomeTab(tab, true);
+    });
   });
 
   // Force the page to always start scrolled to the very top, regardless of any
@@ -3682,14 +4497,16 @@ if (location.search.indexOf('home=rows') === -1) document.documentElement.classL
 
   window.addEventListener('load', () => window.scrollTo(0, 0));
 
-  const projectOrder = ['oh-shoot', 'fig-monkey', 'spicehaus', 'final-dinner', 'vinyl', 'bonus'];
+  const projectOrder = ['oh-shoot', 'fig-monkey', 'spicehaus', 'final-dinner', 'vinyl', 'plastic-bag', 'mom', 'tasky'];
   const projectNames = {
     'oh-shoot': 'Oh Shoot',
     'fig-monkey': 'Fig-Monkey',
     'spicehaus': 'Spicehaus',
     'final-dinner': 'The Final Dinner',
     'vinyl': 'Vinyl',
-    'bonus': 'Bonus Projects'
+    'plastic-bag': 'Foreign Substance',
+    'mom': 'My Mother at 24',
+    'tasky': 'Tasky'
   };
   function getNextProjectId(currentId) {
     const idx = projectOrder.indexOf(currentId);
@@ -3892,20 +4709,120 @@ if (location.search.indexOf('home=rows') === -1) document.documentElement.classL
   // rest of the script, which is what broke navigation after a refresh.
   (() => {
     const requestedId = (location.hash || '').replace('#', '');
-    const requestedPage = requestedId ? document.getElementById(requestedId) : null;
-    const startId = (requestedPage && requestedPage.classList.contains('page')) ? requestedId : 'home';
+    // Short link names that open a project page. Add one line per link, for example:
+    // system: 'project-oh-shoot' would make /projects/#system open that project.
+    // The target is not chosen yet, so until then #system opens the home page.
+    const pageAliases = { system: 'home', explorations: 'home', 'project-bonus': 'home' };
+    const aliasedId = pageAliases[requestedId] || requestedId;
+    const requestedPage = aliasedId ? document.getElementById(aliasedId) : null;
+    const startId = (requestedPage && requestedPage.classList.contains('page')) ? aliasedId : 'home';
     if (startId === 'home') {
       // The static markup already shows #home as active with everything else
       // (nav state, floating buttons) in its correct default position - so
       // just normalize the URL instead of re-running showPage(), which would
       // strip and re-add the 'active' class for no reason and could retrigger
       // the fade-in animation, causing a visible flicker on first paint.
-      history.replaceState({ page: 'home' }, '', '#home');
+      const wantsExplorations = requestedId === 'explorations' || requestedId === 'project-bonus';
+      history.replaceState({ page: 'home', tab: wantsExplorations ? 'explorations' : 'projects' }, '', wantsExplorations ? '#explorations' : '#home');
+      if (wantsExplorations) setHomeTab('explorations', false);
     } else {
       showPage(startId, false);
-      history.replaceState({ page: startId }, '', '#' + startId);
+      history.replaceState({ page: startId }, '', '#' + (aliasedId !== requestedId ? requestedId : startId));
     }
   })();
+</script>
+<script>
+/* The green hand-drawn line under the name is off by default; ?line=on (or the edit panel) brings it back.
+   Without the line the sentence moves up by 20px, which is the --tag-gap-default in the CSS. */
+window.setHeroLine = function (on) {
+  document.documentElement.classList.toggle('hero-no-line', !on);
+  var img = document.querySelector('.hero-name img');
+  if (img) img.src = '../site-design/' + (on ? 'maya-name-line.webp' : 'maya-name-only.webp');
+};
+// The line is off by default; ?line=on brings the hand-drawn line back
+if (location.search.indexOf('line=on') === -1) window.setHeroLine(false);
+</script>
+<script>
+/* Editing helper: open the page with ?edit=1 to tune the hero typography. Invisible for everyone else.
+   The two texts have separate controls; changing one never touches the other. */
+if (location.search.indexOf('edit=1') > -1) window.addEventListener('DOMContentLoaded', function () {
+  var root = document.documentElement;
+  var sliders = {};
+  var groups = [
+    { title: 'Green sentence', rows: [
+      ['--tag-gap', 'Space from the title (px)', -40, 60, 0, 1, 'px'],
+      ['--tag-x', 'Left / right (px, more = right)', -150, 150, 18, 1, 'px'],
+      ['--tag-ws', 'Word spacing (em)', -0.4, 0.2, -0.21, 0.01, 'em'],
+      ['--tag-k', 'Size (thousandths of logo width)', 20, 45, 30.5, 0.5, 'k']
+    ], toggle: '--tag-tt' },
+    { title: "Hi! I'm", rows: [
+      ['--hi-left', 'Left / right (cqw, more = right)', 8, 32, 21.2, 0.1, 'cqw'],
+      ['--hi-size', 'Size (cqw)', 2.5, 8, 4.6, 0.1, 'cqw'],
+      ['--hi-ws', 'Word spacing (em)', -0.4, 0.2, -0.36, 0.01, 'em']
+    ], toggle: '--hi-tt' }
+  ];
+  var box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:99999;background:#fff;border:1px solid #1a1a1a;padding:12px 14px;font:13px Inter,sans-serif;width:290px;max-height:88vh;overflow:auto';
+  var head = document.createElement('div');
+  head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px';
+  var size = document.createElement('div');
+  size.style.cssText = 'color:#666';
+  function showSize() { size.textContent = 'Window: ' + innerWidth + ' x ' + innerHeight; }
+  showSize(); window.addEventListener('resize', showSize);
+  var min = document.createElement('button');
+  min.type = 'button'; min.textContent = 'Minimize'; min.style.cssText = 'cursor:pointer';
+  head.appendChild(size); head.appendChild(min);
+  box.appendChild(head);
+  var body = document.createElement('div');
+  box.appendChild(body);
+  min.addEventListener('click', function () {
+    var hidden = body.style.display === 'none';
+    body.style.display = hidden ? '' : 'none';
+    min.textContent = hidden ? 'Minimize' : 'Open sliders';
+    box.style.width = hidden ? '290px' : 'auto';
+  });
+  var lineBox = document.createElement('div');
+  lineBox.style.cssText = 'margin:10px 0 0;border-top:1px solid #ddd;padding-top:8px';
+  lineBox.innerHTML = '<b>Green hand-drawn line</b><br><button type="button" data-on="1" style="margin-right:6px">Line on</button><button type="button" data-on="0">Line off</button> <span style="color:#666"></span>';
+  var lineOut = lineBox.querySelector('span');
+  function chooseLine(on) {
+    window.setHeroLine(on);
+    root.style.removeProperty('--tag-gap');
+    if (sliders['--tag-gap']) { var d = on ? 0 : -20; sliders['--tag-gap'].input.value = d; sliders['--tag-gap'].out.textContent = d; }
+    lineBox.querySelectorAll('button').forEach(function (b) { b.style.fontWeight = (b.dataset.on === '1') === on ? '700' : '400'; });
+    lineOut.textContent = on ? 'gap 0px' : '--tag-gap: -20px';
+  }
+  lineBox.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { chooseLine(b.dataset.on === '1'); }); });
+  body.appendChild(lineBox);
+  chooseLine(!root.classList.contains('hero-no-line'));
+  groups.forEach(function (g) {
+    var h = document.createElement('div');
+    h.style.cssText = 'font-weight:700;margin:10px 0 6px;border-top:1px solid #ddd;padding-top:8px';
+    h.textContent = g.title;
+    body.appendChild(h);
+    var t = document.createElement('div');
+    t.style.cssText = 'margin-bottom:8px';
+    t.innerHTML = '<button type="button" data-v="none" style="margin-right:6px">Sentence case</button><button type="button" data-v="uppercase">ALL CAPS</button> <span style="color:#666"></span>';
+    var tOut = t.querySelector('span');
+    function setCase(v) { root.style.setProperty(g.toggle, v); tOut.textContent = g.toggle + ': ' + v; t.querySelectorAll('button').forEach(function (b) { b.style.fontWeight = b.dataset.v === v ? '700' : '400'; }); }
+    t.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { setCase(b.dataset.v); }); });
+    setCase('none');
+    body.appendChild(t);
+    g.rows.forEach(function (r) {
+      var row = document.createElement('div');
+      row.style.marginBottom = '8px';
+      row.innerHTML = '<b>' + r[1] + '</b><br><input type="range" min="' + r[2] + '" max="' + r[3] + '" step="' + r[5] + '" value="' + r[4] + '" style="width:100%"><div>' + r[0] + ': <span>' + r[4] + '</span>' + (r[6] === 'k' ? '' : r[6]) + '</div>';
+      var input = row.querySelector('input'), out = row.querySelector('span'); sliders[r[0]] = { input: input, out: out };
+      input.addEventListener('input', function () {
+        var v = parseFloat(input.value);
+        root.style.setProperty(r[0], r[6] === 'k' ? (v / 1000) : v + r[6]);
+        out.textContent = (r[6] === 'k' ? (v / 1000).toFixed(4) : v);
+      });
+      body.appendChild(row);
+    });
+  });
+  document.body.appendChild(box);
+});
 </script>
 </body>
 </html>
