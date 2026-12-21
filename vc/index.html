@@ -1668,13 +1668,13 @@
       --m-gap-s: 16px; --m-gap-m: 24px; --m-gap-l: 40px; --m-gap-xl: 56px;
     }
     /* HOME: hero */
-    .hero { padding: 0 12px var(--m-gap-m); --hero-w: calc(100vw - 24px); --hi-size: 5.6cqw; --hi-left: 19cqw; }
+    .hero { padding: 0 var(--m-hero-side, 12px) var(--m-hero-bottom, 24px); --hero-w: calc(100vw - 2 * var(--m-hero-side, 12px)); --hi-size: 5.6cqw; --hi-left: 19cqw; }
     .hero .tagline {
-      width: var(--hero-w); max-width: 100%; box-sizing: border-box; left: 0; margin: 6px auto 0;
-      font-size: calc(var(--hero-w) * 0.056); line-height: 1.25; letter-spacing: -0.04em; word-spacing: -0.2em; text-wrap: balance;
+      width: var(--hero-w); max-width: 100%; box-sizing: border-box; left: 0; margin: var(--m-tag-gap, 6px) auto 0;
+      font-size: calc(var(--hero-w) * var(--m-tag-k, 0.056)); line-height: 1.25; letter-spacing: -0.04em; word-spacing: -0.2em; text-wrap: balance;
     }
     /* HOME: tabs sit clear of the first card, same side margin as the cards */
-    .home-tabs { margin: var(--m-gap-m) 0 var(--m-gap-s); padding: 0 var(--m-pad); gap: var(--m-gap-m); position: relative; z-index: 2; background: #fff; }
+    .home-tabs { margin: var(--m-tabs-top, 24px) 0 var(--m-gap-s); padding: 0 var(--m-pad); gap: var(--m-gap-m); position: relative; z-index: 2; background: #fff; }
     .project-list, html.home-grid .project-list { padding: 0 var(--m-pad) var(--m-gap-xl); gap: var(--m-gap-l); }
     .explorations { padding: 0 var(--m-pad) var(--m-gap-xl); margin-top: 0; }
     /* HOME: card caption = title, then tag underneath */
@@ -4908,7 +4908,7 @@ if (location.search.indexOf('line=on') === -1) window.setHeroLine(false);
 <script>
 /* Editing helper: open the page with ?edit=1 to tune the hero typography. Invisible for everyone else.
    The two texts have separate controls; changing one never touches the other. */
-if (location.search.indexOf('edit=1') > -1) window.addEventListener('DOMContentLoaded', function () {
+if (/[?&]edit=1/.test(location.search)) window.addEventListener('DOMContentLoaded', function () {
   var root = document.documentElement;
   var sliders = {};
   var groups = [
@@ -4985,6 +4985,49 @@ if (location.search.indexOf('edit=1') > -1) window.addEventListener('DOMContentL
     });
   });
   document.body.appendChild(box);
+});
+</script>
+<script>
+/* Phone editing drawer: open the page with ?mobile-edit=1. Sliders sit in a bottom drawer that folds away;
+   values are kept on this phone and "Copy values" gives the numbers to lock into the code. */
+if (location.search.indexOf('mobile-edit=1') > -1) window.addEventListener('DOMContentLoaded', function () {
+  var root = document.documentElement, KEY = 'mobileEditVals';
+  var rows = [
+    ['Hero', [['--hi-size', '"Hi! I\'m" size', 3, 9, 5.6, 0.1, 'cqw'], ['--hi-left', '"Hi! I\'m" left/right', 8, 30, 19, 0.1, 'cqw'], ['--m-hero-side', 'Hero side margin', 0, 40, 12, 1, 'px'], ['--m-tag-k', 'Green text size', 0.03, 0.09, 0.056, 0.001, ''], ['--m-tag-gap', 'Green text gap from name', -20, 40, 6, 1, 'px'], ['--m-hero-bottom', 'Space under hero', 0, 80, 24, 1, 'px']]],
+    ['Home', [['--m-tabs-top', 'Space above tabs', 0, 80, 24, 1, 'px'], ['--m-gap-s', 'Space under tabs', 0, 48, 16, 1, 'px'], ['--m-gap-l', 'Gap between cards', 16, 80, 40, 1, 'px'], ['--m-h2', 'Card title size', 16, 34, 22, 1, 'px']]],
+    ['Project', [['--m-h1', 'Page title size', 22, 44, 29, 1, 'px'], ['--m-h3', 'Section title size', 16, 30, 20, 1, 'px'], ['--m-text', 'Text + labels size', 12, 18, 14, 0.5, 'px'], ['--m-pad', 'Side margin', 8, 36, 20, 1, 'px']]]
+  ];
+  var saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  var box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:100000;background:#fff;border-top:1px solid #1a1a1a;font:13px Inter,sans-serif;max-height:42vh;display:flex;flex-direction:column';
+  var bar = document.createElement('div');
+  bar.style.cssText = 'display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid #eee';
+  bar.innerHTML = '<b style="flex:1">Mobile edit</b><button type="button" id="meCopy">Copy values</button><button type="button" id="meReset">Reset</button><button type="button" id="meFold">Fold</button>';
+  var body = document.createElement('div'); body.style.cssText = 'overflow:auto;padding:4px 12px 12px';
+  box.appendChild(bar); box.appendChild(body);
+  var vals = {};
+  function set(k, v, u, out) { vals[k] = v; root.style.setProperty(k, v + u); out.textContent = v + u; localStorage.setItem(KEY, JSON.stringify(vals)); }
+  rows.forEach(function (g) {
+    var h = document.createElement('div'); h.textContent = g[0]; h.style.cssText = 'font-weight:700;margin:10px 0 2px'; body.appendChild(h);
+    g[1].forEach(function (r) {
+      var k = r[0], init = saved[k] !== undefined ? saved[k] : r[4];
+      var line = document.createElement('label'); line.style.cssText = 'display:grid;grid-template-columns:1fr 64px;gap:2px 8px;margin:6px 0';
+      var name = document.createElement('span'); name.textContent = r[1];
+      var out = document.createElement('span'); out.style.cssText = 'text-align:right;color:#666';
+      var inp = document.createElement('input'); inp.type = 'range'; inp.min = r[2]; inp.max = r[3]; inp.step = r[5]; inp.value = init; inp.style.cssText = 'grid-column:1/-1;width:100%';
+      inp.oninput = function () { set(k, +inp.value, r[6], out); };
+      line.appendChild(name); line.appendChild(out); line.appendChild(inp); body.appendChild(line);
+      if (saved[k] !== undefined) set(k, +init, r[6], out); else out.textContent = r[4] + r[6];
+      inp._r = r; inp._out = out;
+    });
+  });
+  document.body.appendChild(box);
+  bar.querySelector('#meFold').onclick = function () { var f = body.style.display === 'none'; body.style.display = f ? '' : 'none'; this.textContent = f ? 'Fold' : 'Open'; };
+  bar.querySelector('#meReset').onclick = function () { localStorage.removeItem(KEY); location.reload(); };
+  bar.querySelector('#meCopy').onclick = function () {
+    var t = ':root { ' + Object.keys(vals).map(function (k) { var u = ''; rows.forEach(function (g) { g[1].forEach(function (r) { if (r[0] === k) u = r[6]; }); }); return k + ': ' + vals[k] + u + ';'; }).join(' ') + ' }';
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { alert('Copied'); }, function () { prompt('Copy:', t); });
+  };
 });
 </script>
 </body>
